@@ -21,6 +21,12 @@ export const useTables = (date?: string, time?: string) => {
   
   // Mark tables as available, reserved, or selected
   const tablesWithStatus: TableWithStatus[] = tables.map(table => {
+    // Ensure shape has a default value if it's null
+    const tableWithDefaults = {
+      ...table,
+      shape: table.shape || "circle"
+    };
+    
     const isReserved = reservations.some(
       reservation => 
         reservation.tableId === table.id && 
@@ -40,7 +46,7 @@ export const useTables = (date?: string, time?: string) => {
     }
     
     return {
-      ...table,
+      ...tableWithDefaults,
       status
     };
   });

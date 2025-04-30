@@ -27,7 +27,7 @@ export const tables = pgTable("tables", {
   y: integer("y").notNull(),
   width: integer("width").notNull(),
   height: integer("height").notNull(),
-  shape: text("shape").notNull().default("circle"), // circle, rectangle
+  shape: text("shape").default("circle").notNull(), // circle, rectangle
   isActive: boolean("is_active").notNull().default(true),
 });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { TableWithStatus } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 interface EditorFloorPlanProps {
   tables: TableWithStatus[];

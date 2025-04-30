@@ -1,4 +1,5 @@
 import { TableWithStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface FloorPlanProps {
   tables: TableWithStatus[];

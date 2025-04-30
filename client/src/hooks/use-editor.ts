@@ -16,7 +16,12 @@ export const useEditor = (
   
   // Update editor tables when tables change
   useEffect(() => {
-    setEditorTables(tables);
+    // Ensure tables have shape property with default value if null
+    const tablesWithDefaults = tables.map(table => ({
+      ...table,
+      shape: table.shape || "circle"
+    }));
+    setEditorTables(tablesWithDefaults);
   }, [tables]);
   
   // Handle table click in the editor
