@@ -20,12 +20,11 @@ export default function ImprovedFloorPlan({
   onTableMove,
   isLoading
 }: ImprovedFloorPlanProps) {
-  // Handle table selection with deep cloning
+  // Handle table selection without creating new references that trigger renders
   const handleTableSelect = (e: React.MouseEvent, table: TableWithStatus) => {
     e.stopPropagation();
-    // Create a deep clone to prevent reference issues
-    const tableClone = JSON.parse(JSON.stringify(table));
-    onTableClick(tableClone);
+    // Don't clone the object, just pass the ID to parent
+    onTableClick(table);
   };
   
   if (isLoading) {

@@ -41,9 +41,18 @@ export default function ImprovedTableEditor() {
     fetchTables();
   }, [toast]);
   
-  // Handle table selection
+  // Handle table selection without creating infinite renders
   const handleTableSelect = (table: TableWithStatus) => {
-    setSelectedTable(table.id === selectedTable?.id ? null : table);
+    // Check if we're selecting or deselecting the same table
+    if (selectedTable?.id === table.id) {
+      setSelectedTable(null);
+    } else {
+      // Find the table in our tables array to avoid reference issues
+      const tableToSelect = tables.find(t => t.id === table.id);
+      if (tableToSelect) {
+        setSelectedTable(tableToSelect);
+      }
+    }
   };
   
   // Handle table movement in different directions
@@ -76,12 +85,24 @@ export default function ImprovedTableEditor() {
     }));
     
     // If the moved table is the selected table, update selection
-    if (selectedTable?.id === id) {
+    // Need to use a callback to ensure we have the latest tables state
+    setSelectedTable(prevSelected => {
+      if (prevSelected?.id !== id) return prevSelected;
+      
+      // Find the table in the updated tables array
       const updatedTable = tables.find(t => t.id === id);
-      if (updatedTable) {
-        setSelectedTable({ ...updatedTable });
-      }
-    }
+      if (!updatedTable) return prevSelected;
+      
+      // Create a new object to avoid reference issues
+      return { 
+        ...updatedTable,
+        // Apply the movement that we just did above
+        ...(direction === 'up' ? { y: Math.max(0, updatedTable.y - 20) } : {}),
+        ...(direction === 'down' ? { y: updatedTable.y + 20 } : {}),
+        ...(direction === 'left' ? { x: Math.max(0, updatedTable.x - 20) } : {}),
+        ...(direction === 'right' ? { x: updatedTable.x + 20 } : {})
+      };
+    });
     
     setHasChanges(true);
   };
