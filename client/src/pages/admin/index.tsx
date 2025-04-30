@@ -134,10 +134,15 @@ export default function Admin() {
             <div className="text-center py-12">
               <h3 className="font-heading text-2xl font-bold mb-4">Table Editor</h3>
               <p className="text-lg mb-6">Create and manage your restaurant's table layout</p>
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex items-center justify-center gap-4 flex-wrap">
                 <Link href="/admin/table-editor">
                   <Button className="bg-primary hover:bg-secondary text-white">
                     Open Table Editor
+                  </Button>
+                </Link>
+                <Link href="/admin/improved-table-editor">
+                  <Button className="bg-secondary hover:bg-primary text-white">
+                    Open Improved Table Editor
                   </Button>
                 </Link>
                 <Link href="/admin/basic-table-editor">
@@ -147,7 +152,7 @@ export default function Admin() {
                 </Link>
               </div>
               <p className="text-sm text-muted-foreground mt-4">
-                If you experience issues with the regular editor, try the simplified version
+                The improved editor combines the original layout with more reliable positioning controls
               </p>
             </div>
           )}
