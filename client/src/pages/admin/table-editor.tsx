@@ -4,7 +4,7 @@ import { useTables } from "@/hooks/use-tables";
 import { useEditor } from "@/hooks/use-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import EditorFloorPlan from "@/components/admin/editor-floor-plan";
+import SimpleFloorPlan from "@/components/admin/simple-floor-plan";
 import TableEditorControls from "@/components/admin/table-editor-controls";
 import { ChevronLeft, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -177,7 +177,7 @@ export default function TableEditor() {
                 <CardTitle className="font-heading">Floor Plan Editor</CardTitle>
               </CardHeader>
               <CardContent>
-                <EditorFloorPlan 
+                <SimpleFloorPlan 
                   tables={editorTables}
                   selectedTable={selectedTable}
                   draggedTable={draggedTable}
