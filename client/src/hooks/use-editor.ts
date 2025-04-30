@@ -33,20 +33,14 @@ export const useEditor = (
     setEditorTables(tablesWithDefaults);
   }, [tables]);
   
-  // Handle table click in the editor
+  // Handle table click in the editor - it now receives a cloned object
   const handleTableClick = (table: TableWithStatus) => {
-    // If we're dragging, don't trigger selection
-    if (dragRef.current.isDragging) {
-      return;
-    }
-    
-    // Create a deep copy to prevent state reference issues
-    const tableClone = JSON.parse(JSON.stringify(table));
-    
-    if (selectedTable?.id === tableClone.id) {
+    // The table is already cloned by the component, but let's ensure it
+    // We need to check ID not reference
+    if (selectedTable?.id === table.id) {
       setSelectedTable(null);
     } else {
-      setSelectedTable(tableClone);
+      setSelectedTable(table);
     }
   };
   

@@ -33,7 +33,10 @@ export default function ClickableFloorPlan({
   // Handle selecting a table
   const handleTableSelect = (e: React.MouseEvent, table: TableWithStatus) => {
     e.stopPropagation();
-    onTableClick(table);
+    
+    // Create a deep clone to prevent reference issues
+    const tableClone = JSON.parse(JSON.stringify(table));
+    onTableClick(tableClone);
   };
   
   // Handle click on floor plan to place selected table
