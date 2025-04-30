@@ -37,8 +37,8 @@ export default function EditorFloorPlan({
       const y = e.clientY - rect.top;
       
       // Limit x and y to stay within the floor plan
-      const boundedX = Math.max(0, Math.min(x, rect.width));
-      const boundedY = Math.max(0, Math.min(y, rect.height));
+      const boundedX = Math.max(0, Math.min(x, rect.width - 50));
+      const boundedY = Math.max(0, Math.min(y, rect.height - 50));
       
       updateTablePosition(draggedTable, boundedX, boundedY);
     };
@@ -52,8 +52,8 @@ export default function EditorFloorPlan({
       const y = e.clientY - rect.top;
       
       // Limit x and y to stay within the floor plan
-      const boundedX = Math.max(0, Math.min(x, rect.width));
-      const boundedY = Math.max(0, Math.min(y, rect.height));
+      const boundedX = Math.max(0, Math.min(x, rect.width - 50));
+      const boundedY = Math.max(0, Math.min(y, rect.height - 50));
       
       onTableDrop(draggedTable, boundedX, boundedY);
       onTableDragEnd();
@@ -94,12 +94,15 @@ export default function EditorFloorPlan({
       {/* Tables */}
       {tables.map((table) => {
         // Determine status color
-        let bgColor = "bg-success";
+        let bgColor = "#4CAF50"; // Success green
+        let textColor = "text-white";
         
         if (draggedTable === table.id) {
-          bgColor = "bg-accent/70";
+          bgColor = "#FF9800"; // Accent orange with opacity
+          textColor = "text-white";
         } else if (selectedTable?.id === table.id) {
-          bgColor = "bg-accent";
+          bgColor = "#FF9800"; // Accent orange
+          textColor = "text-white";
         }
         
         // Determine shape class
@@ -108,7 +111,7 @@ export default function EditorFloorPlan({
         return (
           <div
             key={table.id}
-            className={`draggable-table cursor-move ${bgColor} ${shapeClass} flex items-center justify-center absolute transition-colors`}
+            className={`draggable-table cursor-move ${textColor} ${shapeClass} flex items-center justify-center absolute transition-colors shadow-md`}
             style={{
               top: `${table.y}px`,
               left: `${table.x}px`,
@@ -116,7 +119,9 @@ export default function EditorFloorPlan({
               height: `${table.height}px`,
               opacity: draggedTable === table.id ? 0.8 : 1,
               zIndex: draggedTable === table.id ? 100 : 10,
-              boxShadow: selectedTable?.id === table.id ? '0 0 0 3px rgba(255, 191, 0, 0.7)' : 'none'
+              boxShadow: selectedTable?.id === table.id ? '0 0 0 3px #FFB300' : '0 2px 4px rgba(0,0,0,0.2)',
+              background: bgColor,
+              border: '1px solid rgba(0,0,0,0.1)'
             }}
             onClick={() => onTableClick(table)}
             onMouseDown={(e) => {
@@ -124,7 +129,7 @@ export default function EditorFloorPlan({
               onTableDragStart(table.id);
             }}
           >
-            <span className="text-white font-bold">{table.name}</span>
+            <span className="font-bold">{table.name}</span>
           </div>
         );
       })}

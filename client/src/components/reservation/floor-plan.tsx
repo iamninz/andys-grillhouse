@@ -30,29 +30,36 @@ export default function FloorPlan({
         // Determine status color
         let bgColor;
         if (selectedTable?.id === table.id) {
-          bgColor = "bg-accent";
+          bgColor = "#FF9800"; // Accent orange
         } else if (table.status === "reserved") {
-          bgColor = "bg-alert";
+          bgColor = "#F44336"; // Alert red
         } else {
-          bgColor = "bg-success";
+          bgColor = "#4CAF50"; // Success green
         }
         
         // Determine shape class
         const shapeClass = table.shape === "circle" ? "rounded-full" : "rounded-md";
         
+        // Determine interactivity
+        const isInteractive = table.status !== "reserved";
+        const cursorClass = isInteractive ? "cursor-pointer" : "cursor-not-allowed";
+        
         return (
           <div
             key={table.id}
-            className={`table-indicator ${table.status === "reserved" ? "reserved" : "available"} ${
-              selectedTable?.id === table.id ? "selected" : ""
-            } ${bgColor} ${shapeClass} flex items-center justify-center absolute`}
+            className={`${cursorClass} ${shapeClass} flex items-center justify-center absolute shadow-md transition-all duration-200`}
             style={{
               top: `${table.y}px`,
               left: `${table.x}px`,
               width: `${table.width}px`,
               height: `${table.height}px`,
+              background: bgColor,
+              border: '1px solid rgba(0,0,0,0.1)',
+              boxShadow: selectedTable?.id === table.id ? '0 0 0 3px #FFB300, 0 2px 4px rgba(0,0,0,0.2)' : '0 2px 4px rgba(0,0,0,0.2)',
+              transform: selectedTable?.id === table.id ? 'scale(1.05)' : 'scale(1)',
+              opacity: table.status === "reserved" ? 0.7 : 1
             }}
-            onClick={() => onTableSelect(table)}
+            onClick={() => isInteractive && onTableSelect(table)}
           >
             <span className="text-white font-bold">{table.name}</span>
           </div>
