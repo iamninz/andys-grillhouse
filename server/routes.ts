@@ -1,0 +1,286 @@
+import express, { type Express, Request, Response } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { z } from "zod";
+import { 
+  insertTableSchema, 
+  insertReservationSchema,
+  insertMenuCategorySchema,
+  insertMenuItemSchema 
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // API routes
+  const apiRouter = express.Router();
+  
+  // Tables
+  apiRouter.get("/tables", async (req: Request, res: Response) => {
+    const tables = await storage.getTables();
+    res.json(tables);
+  });
+  
+  apiRouter.get("/tables/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid table ID" });
+    }
+    
+    const table = await storage.getTable(id);
+    if (!table) {
+      return res.status(404).json({ message: "Table not found" });
+    }
+    
+    res.json(table);
+  });
+  
+  apiRouter.post("/tables", async (req: Request, res: Response) => {
+    try {
+      const validatedData = insertTableSchema.parse(req.body);
+      const newTable = await storage.createTable(validatedData);
+      res.status(201).json(newTable);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid table data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create table" });
+    }
+  });
+  
+  apiRouter.put("/tables/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid table ID" });
+    }
+    
+    try {
+      // Partial validation - allow subset of fields
+      const validatedData = insertTableSchema.partial().parse(req.body);
+      const updatedTable = await storage.updateTable(id, validatedData);
+      
+      if (!updatedTable) {
+        return res.status(404).json({ message: "Table not found" });
+      }
+      
+      res.json(updatedTable);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid table data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update table" });
+    }
+  });
+  
+  apiRouter.delete("/tables/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid table ID" });
+    }
+    
+    const deleted = await storage.deleteTable(id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Table not found" });
+    }
+    
+    res.status(204).end();
+  });
+  
+  // Reservations
+  apiRouter.get("/reservations", async (req: Request, res: Response) => {
+    const { date } = req.query;
+    
+    if (date && typeof date === "string") {
+      const reservations = await storage.getReservationsByDate(date);
+      return res.json(reservations);
+    }
+    
+    const reservations = await storage.getReservations();
+    res.json(reservations);
+  });
+  
+  apiRouter.get("/reservations/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid reservation ID" });
+    }
+    
+    const reservation = await storage.getReservation(id);
+    if (!reservation) {
+      return res.status(404).json({ message: "Reservation not found" });
+    }
+    
+    res.json(reservation);
+  });
+  
+  apiRouter.post("/reservations", async (req: Request, res: Response) => {
+    try {
+      const validatedData = insertReservationSchema.parse(req.body);
+      
+      // Check if table exists
+      const table = await storage.getTable(validatedData.tableId);
+      if (!table) {
+        return res.status(400).json({ message: "Selected table does not exist" });
+      }
+      
+      // Check if table capacity is sufficient
+      if (validatedData.guests > table.capacity) {
+        return res.status(400).json({ 
+          message: `Table capacity (${table.capacity}) is not sufficient for ${validatedData.guests} guests` 
+        });
+      }
+      
+      // Check if table is already reserved at the specified time
+      const dateReservations = await storage.getReservationsByDate(validatedData.date);
+      const tableReserved = dateReservations.some(
+        reservation => 
+          reservation.tableId === validatedData.tableId && 
+          reservation.time === validatedData.time &&
+          reservation.status !== "cancelled"
+      );
+      
+      if (tableReserved) {
+        return res.status(400).json({ message: "Table is already reserved at this time" });
+      }
+      
+      const newReservation = await storage.createReservation(validatedData);
+      res.status(201).json(newReservation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid reservation data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create reservation" });
+    }
+  });
+  
+  apiRouter.put("/reservations/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid reservation ID" });
+    }
+    
+    try {
+      // Allow updating status field
+      const validatedData = insertReservationSchema.partial().extend({
+        status: z.enum(["pending", "confirmed", "seated", "completed", "cancelled"])
+      }).parse(req.body);
+      
+      const updatedReservation = await storage.updateReservation(id, validatedData);
+      
+      if (!updatedReservation) {
+        return res.status(404).json({ message: "Reservation not found" });
+      }
+      
+      res.json(updatedReservation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid reservation data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update reservation" });
+    }
+  });
+  
+  apiRouter.delete("/reservations/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid reservation ID" });
+    }
+    
+    const deleted = await storage.deleteReservation(id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Reservation not found" });
+    }
+    
+    res.status(204).end();
+  });
+  
+  // Menu Categories
+  apiRouter.get("/menu/categories", async (req: Request, res: Response) => {
+    const categories = await storage.getMenuCategories();
+    res.json(categories);
+  });
+  
+  apiRouter.get("/menu/categories/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid category ID" });
+    }
+    
+    const category = await storage.getMenuCategory(id);
+    if (!category) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+    
+    res.json(category);
+  });
+  
+  apiRouter.post("/menu/categories", async (req: Request, res: Response) => {
+    try {
+      const validatedData = insertMenuCategorySchema.parse(req.body);
+      const newCategory = await storage.createMenuCategory(validatedData);
+      res.status(201).json(newCategory);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+  
+  // Menu Items
+  apiRouter.get("/menu/items", async (req: Request, res: Response) => {
+    const { categoryId } = req.query;
+    
+    if (categoryId && typeof categoryId === "string") {
+      const id = parseInt(categoryId);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid category ID" });
+      }
+      
+      const items = await storage.getMenuItemsByCategory(id);
+      return res.json(items);
+    }
+    
+    const items = await storage.getMenuItems();
+    res.json(items);
+  });
+  
+  apiRouter.get("/menu/items/:id", async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid item ID" });
+    }
+    
+    const item = await storage.getMenuItem(id);
+    if (!item) {
+      return res.status(404).json({ message: "Item not found" });
+    }
+    
+    res.json(item);
+  });
+  
+  apiRouter.post("/menu/items", async (req: Request, res: Response) => {
+    try {
+      const validatedData = insertMenuItemSchema.parse(req.body);
+      
+      // Check if category exists
+      const category = await storage.getMenuCategory(validatedData.categoryId);
+      if (!category) {
+        return res.status(400).json({ message: "Category does not exist" });
+      }
+      
+      const newItem = await storage.createMenuItem(validatedData);
+      res.status(201).json(newItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid item data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create item" });
+    }
+  });
+  
+  // Mount API routes
+  app.use("/api", apiRouter);
+
+  const httpServer = createServer(app);
+
+  return httpServer;
+}
