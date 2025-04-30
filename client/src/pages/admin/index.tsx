@@ -140,6 +140,13 @@ export default function Admin() {
                     Open Table Editor
                   </Button>
                 </Link>
+                <Link href="/admin/stable-table-editor">
+                  <Button className="bg-green-600 hover:bg-green-700 text-white">
+                    Open Stable Table Editor (Recommended)
+                  </Button>
+                </Link>
+              </div>
+              <div className="flex items-center justify-center gap-4 flex-wrap mt-4">
                 <Link href="/admin/improved-table-editor">
                   <Button className="bg-secondary hover:bg-primary text-white">
                     Open Improved Table Editor
@@ -152,7 +159,7 @@ export default function Admin() {
                 </Link>
               </div>
               <p className="text-sm text-muted-foreground mt-4">
-                The improved editor combines the original layout with more reliable positioning controls
+                The "Stable Table Editor" is the most reliable version with the best layout and positioning controls
               </p>
             </div>
           )}
