@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { TableWithStatus } from "@/lib/types";
 
 export const useEditor = (
@@ -14,20 +14,34 @@ export const useEditor = (
   // State for dragged table
   const [draggedTable, setDraggedTable] = useState<number | null>(null);
   
+  // Reference to track dragging state without re-renders
+  const dragRef = useRef({ isDragging: false });
+  
   // Update editor tables when tables change
   useEffect(() => {
-    // Ensure tables have shape property with default value if null
+    if (!tables || tables.length === 0) return;
+    
+    // Make sure tables have all necessary properties with valid defaults
     const tablesWithDefaults = tables.map(table => ({
       ...table,
-      shape: table.shape || "circle"
+      shape: table.shape || "circle",
+      x: typeof table.x === 'number' ? table.x : 100,
+      y: typeof table.y === 'number' ? table.y : 100,
+      width: typeof table.width === 'number' ? table.width : 60,
+      height: typeof table.height === 'number' ? table.height : 60
     }));
     setEditorTables(tablesWithDefaults);
   }, [tables]);
   
   // Handle table click in the editor
   const handleTableClick = (table: TableWithStatus) => {
-    // Clone the table object to break reference and prevent re-renders
-    const tableClone = {...table};
+    // If we're dragging, don't trigger selection
+    if (dragRef.current.isDragging) {
+      return;
+    }
+    
+    // Create a deep copy to prevent state reference issues
+    const tableClone = JSON.parse(JSON.stringify(table));
     
     if (selectedTable?.id === tableClone.id) {
       setSelectedTable(null);
@@ -38,11 +52,16 @@ export const useEditor = (
   
   // Handle start dragging a table
   const handleDragStart = (id: number) => {
+    dragRef.current.isDragging = true;
     setDraggedTable(id);
   };
   
   // Handle end dragging a table
   const handleDragEnd = () => {
+    // Set a short timeout to prevent click event from firing immediately after drag
+    setTimeout(() => {
+      dragRef.current.isDragging = false;
+    }, 50);
     setDraggedTable(null);
   };
   
@@ -55,8 +74,8 @@ export const useEditor = (
   // Update table position in the editor
   const updateTablePosition = (id: number, x: number, y: number) => {
     // Make sure x and y are valid numbers
-    const safeX = isNaN(x) ? 0 : Math.max(0, x);
-    const safeY = isNaN(y) ? 0 : Math.max(0, y);
+    const safeX = isNaN(x) ? 0 : Math.max(0, Math.round(x));
+    const safeY = isNaN(y) ? 0 : Math.max(0, Math.round(y));
     
     setEditorTables(prevTables =>
       prevTables.map(table =>
@@ -68,7 +87,11 @@ export const useEditor = (
     
     // Update selected table if it's the one being dragged
     if (selectedTable?.id === id) {
-      setSelectedTable(prev => prev ? { ...prev, x: safeX, y: safeY } : null);
+      setSelectedTable(prev => {
+        if (!prev) return null;
+        // Create a new object to break reference
+        return { ...prev, x: safeX, y: safeY };
+      });
     }
   };
   
