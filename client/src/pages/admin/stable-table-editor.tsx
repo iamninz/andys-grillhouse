@@ -3,13 +3,11 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { TableWithStatus } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import AddTableForm from "@/components/admin/add-table-form";
 
 // Stable editor with minimal state changes to avoid rendering issues
 export default function StableTableEditor() {
@@ -183,102 +181,8 @@ export default function StableTableEditor() {
                     ))}
                   </div>
                 )}
-                <div className="mt-4 border-t pt-4">
-                  <h3 className="font-medium mb-3 flex items-center gap-2">
-                    <Plus className="h-4 w-4" />
-                    Add New Table
-                  </h3>
-                  <div className="space-y-3">
-                    <div>
-                      <Label htmlFor="tableName">Table Name</Label>
-                      <Input 
-                        id="tableName" 
-                        placeholder="e.g. T1, Table 5"
-                        className="mt-1"
-                        name="tableName"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="capacity">Capacity</Label>
-                      <Input 
-                        id="capacity" 
-                        type="number"
-                        placeholder="Number of seats"
-                        className="mt-1"
-                        min="1"
-                        max="12"
-                        name="capacity"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="shape">Table Shape</Label>
-                      <Select defaultValue="rectangle">
-                        <SelectTrigger className="mt-1">
-                          <SelectValue placeholder="Select shape" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="rectangle">Rectangle</SelectItem>
-                          <SelectItem value="circle">Circle</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <Button 
-                      onClick={() => {
-                        const nameInput = document.getElementById('tableName') as HTMLInputElement;
-                        const capacityInput = document.getElementById('capacity') as HTMLInputElement;
-                        const shape = (document.querySelector('[data-value]') as HTMLElement)?.getAttribute('data-value') || 'rectangle';
-                        
-                        // Basic validation
-                        if (!nameInput.value) {
-                          toast({ title: "Error", description: "Table name is required", variant: "destructive" });
-                          return;
-                        }
-                        
-                        if (!capacityInput.value || parseInt(capacityInput.value) < 1) {
-                          toast({ title: "Error", description: "Valid capacity is required", variant: "destructive" });
-                          return;
-                        }
-                        
-                        // Create table
-                        fetch('/api/tables', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            name: nameInput.value,
-                            capacity: parseInt(capacityInput.value),
-                            shape: shape,
-                            x: 100,
-                            y: 100,
-                            width: shape === 'circle' ? 60 : 80,
-                            height: shape === 'circle' ? 60 : 60,
-                            isActive: true
-                          })
-                        })
-                        .then(response => {
-                          if (!response.ok) throw new Error('Failed to create table');
-                          return response.json();
-                        })
-                        .then(() => {
-                          toast({ title: "Success", description: "Table created successfully" });
-                          fetchTables();
-                          
-                          // Reset form
-                          nameInput.value = '';
-                          capacityInput.value = '';
-                        })
-                        .catch(error => {
-                          toast({ 
-                            title: "Error", 
-                            description: "Failed to create table", 
-                            variant: "destructive" 
-                          });
-                        });
-                      }}
-                      className="w-full bg-green-600 hover:bg-green-700 text-white"
-                    >
-                      Create Table
-                    </Button>
-                  </div>
+                <div className="mt-6">
+                  <AddTableForm onTableAdded={fetchTables} />
                 </div>
               </CardContent>
             </Card>
