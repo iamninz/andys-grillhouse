@@ -272,6 +272,7 @@ export default function StableTableEditor() {
                           onClick={() => handleSelectTable(table.id)}
                         >
                           {table.name}
+                          {table.width > 100 && <span className="text-xs ml-1">({table.capacity})</span>}
                         </div>
                       );
                     })}

@@ -20,7 +20,7 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
   const { toast } = useToast();
   const [tableName, setTableName] = useState("");
   const [capacity, setCapacity] = useState("2");
-  const [shape, setShape] = useState("rectangle");
+  const [shape, setShape] = useState("rectangle-short");
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,17 +39,33 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
     try {
       setIsSubmitting(true);
       
+      // Determine dimensions based on shape
+      let width = 80;
+      let height = 60;
+      
+      if (shape === 'circle') {
+        width = 60;
+        height = 60;
+      } else if (shape === 'rectangle-short') {
+        width = 80;
+        height = 50;
+      } else if (shape === 'rectangle-long') {
+        width = 120;
+        height = 50;
+      }
+      
       const response = await fetch('/api/tables', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: tableName,
           capacity: parseInt(capacity),
-          shape,
+          // For storage, we'll store the simplified shape name to keep compatibility
+          shape: shape.startsWith('rectangle') ? 'rectangle' : shape,
           x: 100,
           y: 100,
-          width: shape === 'circle' ? 60 : 80,
-          height: shape === 'circle' ? 60 : 60,
+          width,
+          height,
           isActive: true
         })
       });
@@ -66,7 +82,7 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
       // Reset form
       setTableName("");
       setCapacity("2");
-      setShape("rectangle");
+      setShape("rectangle-short");
       
       // Notify parent
       onTableAdded();
@@ -129,8 +145,11 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
                     <SelectItem value="circle">
                       ⚪ Circle
                     </SelectItem>
-                    <SelectItem value="rectangle">
-                      ▭ Rectangle
+                    <SelectItem value="rectangle-short">
+                      ▭ Rectangle (Short)
+                    </SelectItem>
+                    <SelectItem value="rectangle-long">
+                      ▭▭ Rectangle (Long)
                     </SelectItem>
                   </SelectContent>
                 </Select>

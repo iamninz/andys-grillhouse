@@ -62,7 +62,10 @@ export default function FloorPlan({
             }}
             onClick={() => isInteractive && onTableSelect(table)}
           >
-            <span className="text-white font-bold">{table.name}</span>
+            <div className="text-white text-center">
+              <span className="font-bold">{table.name}</span>
+              {table.width > 100 && <div className="text-xs mt-1">({table.capacity} seats)</div>}
+            </div>
           </div>
         );
       })}
