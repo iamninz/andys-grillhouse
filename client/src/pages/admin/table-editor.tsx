@@ -4,7 +4,7 @@ import { useTables } from "@/hooks/use-tables";
 import { useEditor } from "@/hooks/use-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SimpleFloorPlan from "@/components/admin/simple-floor-plan";
+import ClickableFloorPlan from "@/components/admin/clickable-floor-plan";
 import TableEditorControls from "@/components/admin/table-editor-controls";
 import { ChevronLeft, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -177,7 +177,7 @@ export default function TableEditor() {
                 <CardTitle className="font-heading">Floor Plan Editor</CardTitle>
               </CardHeader>
               <CardContent>
-                <SimpleFloorPlan 
+                <ClickableFloorPlan 
                   tables={editorTables}
                   selectedTable={selectedTable}
                   draggedTable={draggedTable}
@@ -190,7 +190,7 @@ export default function TableEditor() {
                 />
                 
                 <div className="mt-4 text-sm text-neutral-dark">
-                  <p>Drag tables to position them. Click a table to select it and edit its properties.</p>
+                  <p>Click a table to select it, then click "Select Position" to reposition it on the floor plan.</p>
                   {unsavedChanges && (
                     <p className="text-amber-600 font-semibold mt-2">
                       You have unsaved changes. Click "Save Layout" to save your changes.
