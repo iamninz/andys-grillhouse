@@ -187,59 +187,20 @@ export default function StableTableEditor() {
               </CardContent>
             </Card>
             
-            {/* Movement controls when a table is selected */}
+            {/* Delete button for selected table */}
             {selectedTable && (
               <Card className="mt-4">
-                <CardHeader>
-                  <CardTitle>Move Table: {selectedTable.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="col-start-2">
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => moveTableUp(selectedTable.id)}
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </Button>
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Selected: {selectedTable.name}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        ({selectedTable.capacity} seats) • X: {selectedTable.x}px, Y: {selectedTable.y}px
+                      </p>
                     </div>
-                    
-                    <div className="row-start-2 col-start-1">
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => moveTableLeft(selectedTable.id)}
-                      >
-                        <ArrowLeft className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    
-                    <div className="row-start-2 col-start-3">
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => moveTableRight(selectedTable.id)}
-                      >
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    
-                    <div className="row-start-3 col-start-2">
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => moveTableDown(selectedTable.id)}
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-6 pt-4 border-t">
                     <Button 
                       variant="destructive"
-                      className="w-full"
+                      size="sm"
                       onClick={() => {
                         if (!confirm(`Are you sure you want to delete ${selectedTable.name}? This cannot be undone.`)) {
                           return;
@@ -283,7 +244,7 @@ export default function StableTableEditor() {
                 ) : (
                   <div className="relative h-[400px] bg-gray-100 border border-gray-200 rounded-lg overflow-hidden">
                     {/* Floor decorations */}
-                    <div className="absolute top-4 right-6 w-32 h-16 bg-gray-200 rounded-md flex items-center justify-center">
+                    <div className="absolute top-4 left-8 w-32 h-16 bg-gray-200 rounded-md flex items-center justify-center">
                       <span className="text-xs font-mono">BAR AREA</span>
                     </div>
                     
@@ -314,6 +275,63 @@ export default function StableTableEditor() {
                         </div>
                       );
                     })}
+                    
+                    {/* Movement controls directly on the floor plan */}
+                    {selectedTable && (
+                      <div 
+                        className="absolute right-4 top-4 bg-white p-3 rounded-md border shadow-md"
+                        style={{ zIndex: 100 }}
+                      >
+                        <div className="text-xs font-medium mb-2">
+                          Moving: {selectedTable.name}
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <div className="col-start-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="w-full h-8 p-0"
+                              onClick={() => moveTableUp(selectedTable.id)}
+                            >
+                              <ArrowUp className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          
+                          <div className="row-start-2 col-start-1">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="w-full h-8 p-0"
+                              onClick={() => moveTableLeft(selectedTable.id)}
+                            >
+                              <ArrowLeft className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          
+                          <div className="row-start-2 col-start-3">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="w-full h-8 p-0"
+                              onClick={() => moveTableRight(selectedTable.id)}
+                            >
+                              <ArrowRight className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          
+                          <div className="row-start-3 col-start-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="w-full h-8 p-0"
+                              onClick={() => moveTableDown(selectedTable.id)}
+                            >
+                              <ArrowDown className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 
