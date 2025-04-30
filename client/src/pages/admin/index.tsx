@@ -134,11 +134,21 @@ export default function Admin() {
             <div className="text-center py-12">
               <h3 className="font-heading text-2xl font-bold mb-4">Table Editor</h3>
               <p className="text-lg mb-6">Create and manage your restaurant's table layout</p>
-              <Link href="/admin/table-editor">
-                <Button className="bg-primary hover:bg-secondary text-white">
-                  Open Table Editor
-                </Button>
-              </Link>
+              <div className="flex items-center justify-center gap-4">
+                <Link href="/admin/table-editor">
+                  <Button className="bg-primary hover:bg-secondary text-white">
+                    Open Table Editor
+                  </Button>
+                </Link>
+                <Link href="/admin/basic-table-editor">
+                  <Button variant="outline">
+                    Open Simple Table Editor
+                  </Button>
+                </Link>
+              </div>
+              <p className="text-sm text-muted-foreground mt-4">
+                If you experience issues with the regular editor, try the simplified version
+              </p>
             </div>
           )}
           

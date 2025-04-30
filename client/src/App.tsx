@@ -11,6 +11,7 @@ import Menu from "@/pages/menu";
 import Reservation from "@/pages/reservation";
 import Admin from "@/pages/admin/index";
 import TableEditor from "@/pages/admin/table-editor";
+import BasicTableEditor from "@/pages/admin/basic-table-editor";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
           <Route path="/reservation" component={Reservation} />
           <Route path="/admin" component={Admin} />
           <Route path="/admin/table-editor" component={TableEditor} />
+          <Route path="/admin/basic-table-editor" component={BasicTableEditor} />
           <Route component={NotFound} />
         </Switch>
       </main>
