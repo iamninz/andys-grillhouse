@@ -24,13 +24,16 @@ export default function Reservation() {
   const handleTableSelect = (table: TableWithStatus) => {
     if (table.status === 'reserved') return;
     
+    // Create a clone to avoid reference issues
+    const tableClone = {...table};
+    
     // Deselect if already selected
-    if (selectedTable?.id === table.id) {
+    if (selectedTable?.id === tableClone.id) {
       setSelectedTable(null);
       setTableSelected(null);
     } else {
-      setSelectedTable(table);
-      setTableSelected(table);
+      setSelectedTable(tableClone);
+      setTableSelected(tableClone);
     }
   };
   

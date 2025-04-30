@@ -26,10 +26,13 @@ export const useEditor = (
   
   // Handle table click in the editor
   const handleTableClick = (table: TableWithStatus) => {
-    if (selectedTable?.id === table.id) {
+    // Clone the table object to break reference and prevent re-renders
+    const tableClone = {...table};
+    
+    if (selectedTable?.id === tableClone.id) {
       setSelectedTable(null);
     } else {
-      setSelectedTable(table);
+      setSelectedTable(tableClone);
     }
   };
   
@@ -51,17 +54,21 @@ export const useEditor = (
   
   // Update table position in the editor
   const updateTablePosition = (id: number, x: number, y: number) => {
+    // Make sure x and y are valid numbers
+    const safeX = isNaN(x) ? 0 : Math.max(0, x);
+    const safeY = isNaN(y) ? 0 : Math.max(0, y);
+    
     setEditorTables(prevTables =>
       prevTables.map(table =>
         table.id === id
-          ? { ...table, x, y }
+          ? { ...table, x: safeX, y: safeY }
           : table
       )
     );
     
     // Update selected table if it's the one being dragged
     if (selectedTable?.id === id) {
-      setSelectedTable(prev => prev ? { ...prev, x, y } : null);
+      setSelectedTable(prev => prev ? { ...prev, x: safeX, y: safeY } : null);
     }
   };
   
