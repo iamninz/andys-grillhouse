@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Move } from "lucide-react";
+import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Move, Plus } from "lucide-react";
 import { TableWithStatus } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -121,8 +121,8 @@ export default function StableTableEditor() {
       <div className="container mx-auto px-4">
         <div className="mb-8 flex justify-between items-center">
           <div>
-            <h1 className="font-heading text-4xl font-bold mb-2">Stable Table Editor</h1>
-            <p className="text-lg text-neutral-dark">A reliable way to position tables</p>
+            <h1 className="font-heading text-4xl font-bold mb-2">Table Editor</h1>
+            <p className="text-lg text-neutral-dark">Create and manage your restaurant's table layout</p>
           </div>
           <div className="flex gap-4">
             <Link href="/admin">
@@ -147,7 +147,10 @@ export default function StableTableEditor() {
           <div>
             <Card>
               <CardHeader>
-                <CardTitle>Add New Table</CardTitle>
+                <CardTitle className="flex items-center">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add New Table
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <AddTableForm onTableAdded={fetchTables} />
@@ -203,7 +206,10 @@ export default function StableTableEditor() {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>Floor Plan</CardTitle>
+                <CardTitle className="flex items-center">
+                  <Move className="h-4 w-4 mr-2" />
+                  Restaurant Floor Plan
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 {isLoading ? (

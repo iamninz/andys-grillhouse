@@ -101,77 +101,67 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
   };
   
   return (
-    <Card className="bg-[#f8f5f1]">
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit}>
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            <Plus className="h-6 w-6" />
-            Add New Table
-          </h2>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block mb-2 font-medium">Table Name</label>
-              <Input
-                value={tableName}
-                onChange={(e) => setTableName(e.target.value)}
-                placeholder="T10"
-                className="bg-[#f2ece3]"
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block mb-2 font-medium">Capacity</label>
-                <Select value={capacity} onValueChange={setCapacity}>
-                  <SelectTrigger className="bg-[#f2ece3]">
-                    <SelectValue placeholder="Select capacity" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1 Person</SelectItem>
-                    <SelectItem value="2">2 People</SelectItem>
-                    <SelectItem value="4">4 People</SelectItem>
-                    <SelectItem value="6">6 People</SelectItem>
-                    <SelectItem value="8">8 People</SelectItem>
-                    <SelectItem value="10">10 People</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <label className="block mb-2 font-medium">Shape</label>
-                <Select value={shape} onValueChange={setShape}>
-                  <SelectTrigger className="bg-[#f2ece3]">
-                    <SelectValue placeholder="Select shape" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="circle">
-                      ⚪ Circle
-                    </SelectItem>
-                    <SelectItem value="rectangle-short">
-                      ▭ Rectangle (Short)
-                    </SelectItem>
-                    <SelectItem value="rectangle-long">
-                      ▭▭ Rectangle (Long Horizontal)
-                    </SelectItem>
-                    <SelectItem value="rectangle-long-vertical">
-                      ▯ Rectangle (Long Vertical)
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            
-            <Button 
-              type="submit" 
-              className="w-full bg-[#8b4513] hover:bg-[#703a14] mt-2"
-              disabled={isSubmitting}
-            >
-              Add Table
-            </Button>
+    <form onSubmit={handleSubmit}>
+      <div className="space-y-4">
+        <div>
+          <label className="block mb-2 font-medium">Table Name</label>
+          <Input
+            value={tableName}
+            onChange={(e) => setTableName(e.target.value)}
+            placeholder="T10"
+          />
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block mb-2 font-medium">Capacity</label>
+            <Select value={capacity} onValueChange={setCapacity}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select capacity" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">1 Person</SelectItem>
+                <SelectItem value="2">2 People</SelectItem>
+                <SelectItem value="4">4 People</SelectItem>
+                <SelectItem value="6">6 People</SelectItem>
+                <SelectItem value="8">8 People</SelectItem>
+                <SelectItem value="10">10 People</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </form>
-      </CardContent>
-    </Card>
+          
+          <div>
+            <label className="block mb-2 font-medium">Shape</label>
+            <Select value={shape} onValueChange={setShape}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select shape" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="circle">
+                  ⚪ Circle
+                </SelectItem>
+                <SelectItem value="rectangle-short">
+                  ▭ Rectangle (Short)
+                </SelectItem>
+                <SelectItem value="rectangle-long">
+                  ▭▭ Rectangle (Long)
+                </SelectItem>
+                <SelectItem value="rectangle-long-vertical">
+                  ▯ Rectangle (Vertical)
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <Button 
+          type="submit" 
+          className="w-full bg-primary hover:bg-secondary mt-2"
+          disabled={isSubmitting}
+        >
+          Add Table
+        </Button>
+      </div>
+    </form>
   );
 }
