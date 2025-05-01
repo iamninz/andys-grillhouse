@@ -34,6 +34,7 @@ interface ReservationFormProps {
   selectedTable: TableWithStatus | null;
   isLoading: boolean;
   showReserveButton?: boolean;
+  onReservationSuccess?: (reservation: any) => void;
 }
 
 export default function ReservationForm({
@@ -44,6 +45,7 @@ export default function ReservationForm({
   selectedTable,
   isLoading,
   showReserveButton = true,
+  onReservationSuccess,
 }: ReservationFormProps) {
   const { toast } = useToast();
   
@@ -68,12 +70,37 @@ export default function ReservationForm({
       const response = await apiRequest("POST", "/api/reservations", data);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Check if email was sent successfully
+      const emailSent = response.emailSent;
+      
+      // Show toast notification
       toast({
         title: "Reservation Confirmed",
-        description: "Your table has been reserved successfully!",
+        description: emailSent 
+          ? "Your table has been reserved successfully! A confirmation email has been sent to your inbox."
+          : "Your table has been reserved successfully! However, we couldn't send a confirmation email at this time.",
       });
+      
+      // Reset form
       form.reset();
+      
+      // Call the success callback if provided
+      if (onReservationSuccess) {
+        // Create reservation object with form data
+        const reservationData = {
+          ...response,
+          name: form.getValues("name"),
+          email: form.getValues("email"),
+          date: form.getValues("date"),
+          time: form.getValues("time"),
+          guests: form.getValues("guests"),
+          specialRequests: form.getValues("specialRequests"),
+          tableName: selectedTable?.name || "Unknown"
+        };
+        
+        onReservationSuccess(reservationData);
+      }
     },
     onError: (error: any) => {
       toast({

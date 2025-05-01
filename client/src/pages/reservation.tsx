@@ -4,6 +4,7 @@ import { parse, format } from "date-fns";
 import { TableWithStatus } from "@/lib/types";
 import ReservationForm from "@/components/reservation/reservation-form";
 import TableSelector from "@/components/reservation/table-selector";
+import ReservationConfirmation from "@/components/reservation/reservation-confirmation";
 import { useTables } from "@/hooks/use-tables";
 
 export default function Reservation() {
@@ -12,6 +13,8 @@ export default function Reservation() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [selectedTime, setSelectedTime] = useState("18:00"); // Default to 6:00 PM
   const [selectedTable, setSelectedTable] = useState<TableWithStatus | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [confirmedReservation, setConfirmedReservation] = useState<any>(null);
   
   // Get tables with reservation status
   const { 
@@ -42,6 +45,23 @@ export default function Reservation() {
     format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM d, yyyy') : 
     '';
   
+  // Handle successful reservation
+  const handleReservationSuccess = (reservation: any) => {
+    setConfirmedReservation(reservation);
+    setShowConfirmation(true);
+  };
+
+  // Close confirmation modal and reset form
+  const handleCloseConfirmation = () => {
+    setShowConfirmation(false);
+    setSelectedTable(null);
+    setTableSelected(null);
+    
+    // Reset form to defaults
+    setSelectedDate(today);
+    setSelectedTime("18:00");
+  };
+
   return (
     <div>
       {/* Hero Section */}
@@ -67,6 +87,7 @@ export default function Reservation() {
               selectedTable={selectedTable}
               isLoading={isLoading}
               showReserveButton={false}
+              onReservationSuccess={handleReservationSuccess}
             />
             
             {/* Divider */}
@@ -100,6 +121,14 @@ export default function Reservation() {
           </div>
         </div>
       </section>
+      
+      {/* Confirmation Modal */}
+      {showConfirmation && confirmedReservation && (
+        <ReservationConfirmation 
+          reservation={confirmedReservation}
+          onClose={handleCloseConfirmation}
+        />
+      )}
     </div>
   );
 }
