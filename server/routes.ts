@@ -153,8 +153,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Table is already reserved at this time" });
       }
       
+      // Create the reservation
       const newReservation = await storage.createReservation(validatedData);
-      res.status(201).json(newReservation);
+      
+      try {
+        // Import email service and send confirmation email
+        const { sendReservationConfirmation } = await import('./email');
+        const emailSent = await sendReservationConfirmation(newReservation, table.name);
+        
+        // Return the reservation with email status
+        res.status(201).json({ 
+          ...newReservation, 
+          emailSent,
+          tableName: table.name
+        });
+      } catch (emailError) {
+        console.error("Email sending error:", emailError);
+        // Still return the reservation, but indicate email wasn't sent
+        res.status(201).json({ 
+          ...newReservation, 
+          emailSent: false,
+          tableName: table.name
+        });
+      }
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid reservation data", errors: error.errors });
