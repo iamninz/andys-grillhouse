@@ -70,7 +70,7 @@ export default function Navbar() {
                   <li key={link.href}>
                     <Link 
                       href={link.href} 
-                      className={`nav-link font-medium ${isActive(link.href) ? 'text-primary' : 'text-white hover:text-secondary'}`}
+                      className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
                     >
                       {link.label}
                     </Link>
@@ -219,7 +219,7 @@ export default function Navbar() {
                               href={link.href}
                               className={`block py-3 px-4 rounded-lg text-lg font-medium ${
                                 isActive(link.href) 
-                                  ? 'bg-white/20 text-white border-l-4 border-secondary' 
+                                  ? 'bg-white/20 text-secondary font-semibold border-l-4 border-secondary' 
                                   : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
                               }`}
                               onClick={() => setMobileMenuOpen(false)}
