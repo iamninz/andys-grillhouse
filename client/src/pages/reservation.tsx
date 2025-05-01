@@ -65,7 +65,7 @@ export default function Reservation() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-primary text-white pt-28 pb-16">
+      <section className="bg-primary text-white mt-20 pt-28 pb-16">
         <div className="container mx-auto px-4 text-center">
           <h1 className="font-heading text-5xl font-bold mb-3">Reserve Your Table</h1>
           <p className="max-w-2xl mx-auto text-lg">

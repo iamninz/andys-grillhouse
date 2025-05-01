@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 import floorPlanImage from "@/assets/image_1746075162491.png";
-import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
 import steakBackground from "@/assets/steak-background.jpg";
 
 export default function Hero() {
@@ -33,6 +32,7 @@ export default function Hero() {
       };
     }
   }, []);
+  
   return (
     <section className="relative h-[700px] overflow-hidden">
       {/* Background overlay */}
@@ -49,7 +49,7 @@ export default function Hero() {
         poster={steakBackground}
       >
         <source 
-          src={videoBackground} 
+          src="/videos/0_Steak_Grilling_3840x2020.mp4" 
           type="video/mp4"
         />
         Your browser does not support the video tag.
