@@ -2,17 +2,16 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/components/ui/theme-provider";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import logoPath from "@/assets/logo.png";
 
 export default function Navbar() {
   const [location] = useLocation();
-  const { theme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -30,13 +29,12 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-neutral-dark text-white shadow-md py-3">
+    <nav className="bg-neutral-dark shadow-md py-3">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center">
-            <span className="font-brand text-3xl text-accent">Andy's</span>
-            <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
+            <img src={logoPath} alt="Andy's Grillhouse" className="h-12" />
           </Link>
 
           {/* Desktop Navigation */}
@@ -47,7 +45,7 @@ export default function Navbar() {
                   <li key={link.href}>
                     <Link 
                       href={link.href} 
-                      className={`nav-link ${isActive(link.href) ? 'text-accent' : 'text-white hover:text-accent'}`}
+                      className={`nav-link ${isActive(link.href) ? 'text-primary' : 'text-white hover:text-secondary'}`}
                     >
                       {link.label}
                     </Link>
@@ -56,24 +54,10 @@ export default function Navbar() {
               ))}
             </ul>
             
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Toggle theme"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="text-white hover:text-accent"
-              >
-                {theme === "dark" ? (
-                  <Sun className="h-5 w-5" />
-                ) : (
-                  <Moon className="h-5 w-5" />
-                )}
-              </Button>
-              
+            <div className="flex items-center space-x-4">              
               <Link 
                 href="/admin" 
-                className="text-accent hover:text-white transition-colors nav-link"
+                className="text-secondary hover:text-white transition-colors nav-link bg-primary/20 px-4 py-2 rounded-md"
               >
                 Admin
               </Link>
@@ -82,20 +66,6 @@ export default function Navbar() {
 
           {/* Mobile Menu Button */}
           <div className="lg:hidden flex items-center">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Toggle theme"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="mr-2 text-white hover:text-accent"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-            </Button>
-            
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-white">
@@ -104,10 +74,9 @@ export default function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="bg-neutral-dark text-white p-0">
                 <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between p-4 border-b border-slate-700">
+                  <div className="flex items-center justify-between p-4 border-b border-secondary/30">
                     <div className="flex items-center">
-                      <span className="font-brand text-2xl text-accent">Andy's</span>
-                      <span className="font-heading font-bold ml-2">Grillhouse</span>
+                      <img src={logoPath} alt="Andy's Grillhouse" className="h-8" />
                     </div>
                     <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
                       <X className="h-5 w-5" />
@@ -122,7 +91,7 @@ export default function Navbar() {
                             href={link.href}
                             className={`block py-2 px-4 rounded-lg ${
                               isActive(link.href) 
-                                ? 'bg-primary/20 text-accent' 
+                                ? 'bg-primary/20 text-secondary' 
                                 : 'text-white hover:bg-primary/10'
                             }`}
                             onClick={() => setMobileMenuOpen(false)}
@@ -134,8 +103,8 @@ export default function Navbar() {
                     </ul>
                   </nav>
                   
-                  <div className="p-4 border-t border-slate-700">
-                    <div className="text-sm text-slate-400">
+                  <div className="p-4 border-t border-secondary/30">
+                    <div className="text-sm text-secondary">
                       <p className="mb-1">{RESTAURANT_INFO.phone}</p>
                       <p>{RESTAURANT_INFO.email}</p>
                     </div>

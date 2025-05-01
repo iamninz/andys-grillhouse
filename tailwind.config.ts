@@ -1,7 +1,8 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: ["class"],
+  // Remove darkMode as per client request
+  // darkMode: ["class"],
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
@@ -11,6 +12,16 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        // Andy's Grillhouse color palette 
+        primary: "#7d0910",      // Deep red
+        secondary: "#bc8379",    // Salmon
+        "neutral-light": "#fff6f3", // Light cream
+        "neutral-dark": "#f3eed9", // Beige
+        success: "#4caf50",
+        alert: "#f44336",
+        accent: "#ff9800",
+        
+        // Keep the shadcn color system
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -21,21 +32,9 @@ export default {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
