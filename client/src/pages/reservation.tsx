@@ -65,9 +65,9 @@ export default function Reservation() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-primary text-white py-16">
+      <section className="bg-primary text-white py-14">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="font-heading text-5xl font-bold mb-4">Reserve Your Table</h1>
+          <h1 className="font-heading text-5xl font-bold mb-3">Reserve Your Table</h1>
           <p className="max-w-2xl mx-auto text-lg">
             Choose your preferred date, time, and table for an unforgettable dining experience
           </p>
@@ -77,7 +77,7 @@ export default function Reservation() {
       {/* Reservation Section */}
       <section className="py-16 bg-neutral-light">
         <div className="container mx-auto px-4">
-          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto">
+          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto mt-12">
             {/* Reservation Form - Full Width */}
             <ReservationForm 
               selectedDate={selectedDate}
