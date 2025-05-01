@@ -37,7 +37,7 @@ function formatDate(dateStr: string): string {
 /**
  * Send a reservation confirmation email
  */
-export async function sendReservationConfirmation(reservation: Reservation, tableName: string): Promise<boolean> {
+export async function sendReservationConfirmation(reservation: Reservation, tableName: string, tableZone?: string): Promise<boolean> {
   try {
     if (!process.env.GMAIL_EMAIL || !process.env.GMAIL_APP_PASSWORD) {
       console.warn('Email not sent: Missing email credentials');
@@ -66,6 +66,7 @@ export async function sendReservationConfirmation(reservation: Reservation, tabl
           <p style="margin: 5px 0;"><strong>Time:</strong> ${reservation.time}</p>
           <p style="margin: 5px 0;"><strong>Party Size:</strong> ${reservation.guests} people</p>
           <p style="margin: 5px 0;"><strong>Table:</strong> ${tableName}</p>
+          ${tableZone ? `<p style="margin: 5px 0;"><strong>Location:</strong> ${tableZone}</p>` : ''}
           <p style="margin: 5px 0;"><strong>Special Requests:</strong> ${reservation.specialRequests || 'None'}</p>
         </div>
         

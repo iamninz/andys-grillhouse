@@ -159,13 +159,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         // Import email service and send confirmation email
         const { sendReservationConfirmation } = await import('./email');
-        const emailSent = await sendReservationConfirmation(newReservation, table.name);
+        const emailSent = await sendReservationConfirmation(newReservation, table.name, table.zone);
         
         // Return the reservation with email status
         res.status(201).json({ 
           ...newReservation, 
           emailSent,
-          tableName: table.name
+          tableName: table.name,
+          tableZone: table.zone
         });
       } catch (emailError) {
         console.error("Email sending error:", emailError);
@@ -173,7 +174,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json({ 
           ...newReservation, 
           emailSent: false,
-          tableName: table.name
+          tableName: table.name,
+          tableZone: table.zone
         });
       }
     } catch (error) {
