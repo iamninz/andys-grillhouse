@@ -180,32 +180,12 @@ export default function Admin() {
               <h3 className="font-heading text-2xl font-bold mb-4">Table Editor</h3>
               <p className="text-lg mb-6">Create and manage your restaurant's table layout</p>
               <div className="flex items-center justify-center gap-4 flex-wrap">
-                <Link href="/admin/table-editor">
+                <Link href="/admin/stable-table-editor">
                   <Button className="bg-primary hover:bg-secondary text-white">
                     Open Table Editor
                   </Button>
                 </Link>
-                <Link href="/admin/stable-table-editor">
-                  <Button className="bg-green-600 hover:bg-green-700 text-white">
-                    Open Stable Table Editor (Recommended)
-                  </Button>
-                </Link>
               </div>
-              <div className="flex items-center justify-center gap-4 flex-wrap mt-4">
-                <Link href="/admin/improved-table-editor">
-                  <Button className="bg-secondary hover:bg-primary text-white">
-                    Open Improved Table Editor
-                  </Button>
-                </Link>
-                <Link href="/admin/basic-table-editor">
-                  <Button variant="outline">
-                    Open Simple Table Editor
-                  </Button>
-                </Link>
-              </div>
-              <p className="text-sm text-muted-foreground mt-4">
-                The "Stable Table Editor" is the most reliable version with the best layout and positioning controls
-              </p>
             </div>
           )}
           
