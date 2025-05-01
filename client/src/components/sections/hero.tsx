@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
+import mobileBackground from "@assets/image_1746072168898.png";
+import desktopBackground from "@assets/image_1746069649396.png";
 
 export default function Hero() {
   return (
@@ -14,6 +16,7 @@ export default function Hero() {
         muted
         playsInline
         className="absolute inset-0 w-full h-full object-cover hidden md:block"
+        poster={desktopBackground}
       >
         <source src={videoBackground} type="video/mp4" />
         Your browser does not support the video tag.
@@ -21,9 +24,24 @@ export default function Hero() {
       
       {/* Static image background for mobile */}
       <img 
-        src="/assets/mobile-hero-bg.jpg"
+        src={mobileBackground}
         alt="Grilling background"
         className="absolute inset-0 w-full h-full object-cover md:hidden"
+      />
+      
+      {/* Fallback static background for desktop */}
+      <img 
+        src={desktopBackground}
+        alt="Grilling background desktop" 
+        className="absolute inset-0 w-full h-full object-cover hidden"
+        style={{ display: 'none' }}
+        onError={(e) => {
+          const videoEl = e.currentTarget.previousElementSibling?.previousElementSibling as HTMLVideoElement;
+          if (videoEl && videoEl.tagName === 'VIDEO') {
+            videoEl.style.display = 'none';
+            e.currentTarget.style.display = 'block';
+          }
+        }}
       />
       
       {/* Content overlay */}
