@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,27 @@ import logoPath from "@/assets/new-logo.png";
 export default function Navbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { user, logoutMutation } = useAuth();
+  
+  // Add scroll event listener
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      if (scrollPosition > 50) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -34,7 +54,7 @@ export default function Navbar() {
   const isHomePage = location === "/";
   
   return (
-    <nav className={`${isHomePage ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50`}>
+    <nav className={`${isHomePage && !scrolled ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-colors duration-300`}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Menu Links (Left) */}

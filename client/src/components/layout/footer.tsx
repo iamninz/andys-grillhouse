@@ -6,8 +6,8 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   
   return (
-    <footer className="bg-neutral-dark text-white py-12">
-      <div className="container mx-auto px-4">
+    <footer className="bg-[#f3eed9] text-foreground py-12">
+      <div className="container mx-auto px-4 max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Restaurant Info */}
           <div>
@@ -22,16 +22,16 @@ export default function Footer() {
               Our commitment to quality and service ensures an unforgettable dining experience.
             </p>
             <div className="flex space-x-4">
-              <a href={RESTAURANT_INFO.social.facebook} className="text-white hover:text-accent transition duration-300" aria-label="Facebook">
+              <a href={RESTAURANT_INFO.social.facebook} className="text-primary hover:text-secondary transition duration-300" aria-label="Facebook">
                 <Facebook />
               </a>
-              <a href={RESTAURANT_INFO.social.instagram} className="text-white hover:text-accent transition duration-300" aria-label="Instagram">
+              <a href={RESTAURANT_INFO.social.instagram} className="text-primary hover:text-secondary transition duration-300" aria-label="Instagram">
                 <Instagram />
               </a>
-              <a href={RESTAURANT_INFO.social.twitter} className="text-white hover:text-accent transition duration-300" aria-label="Twitter">
+              <a href={RESTAURANT_INFO.social.twitter} className="text-primary hover:text-secondary transition duration-300" aria-label="Twitter">
                 <Twitter />
               </a>
-              <a href={RESTAURANT_INFO.social.yelp} className="text-white hover:text-accent transition duration-300" aria-label="Yelp">
+              <a href={RESTAURANT_INFO.social.yelp} className="text-primary hover:text-secondary transition duration-300" aria-label="Yelp">
                 <Globe />
               </a>
             </div>

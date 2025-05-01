@@ -20,10 +20,16 @@ import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 
 function Router() {
+  // Get current path to determine if we should show navbar/footer
+  const [location] = window.location.pathname.split("?");
+  const isAuthPage = location === "/auth";
+  const isAdminPage = location.startsWith("/admin");
+  const showNavbarFooter = !isAuthPage && !isAdminPage;
+  
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
-      <main className="flex-grow">
+      {showNavbarFooter && <Navbar />}
+      <main className={`flex-grow ${!showNavbarFooter ? "pt-0" : ""}`}>
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/menu" component={Menu} />
@@ -40,7 +46,7 @@ function Router() {
           <Route component={NotFound} />
         </Switch>
       </main>
-      <Footer />
+      {showNavbarFooter && <Footer />}
     </div>
   );
 }
