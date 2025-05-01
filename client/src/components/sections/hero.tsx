@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useEffect, useRef } from "react";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 import floorPlanImage from "@/assets/image_1746075162491.png";
@@ -6,6 +7,32 @@ import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
 import steakBackground from "@/assets/steak-background.jpg";
 
 export default function Hero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const fallbackImageRef = useRef<HTMLImageElement>(null);
+  
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    const fallbackImage = fallbackImageRef.current;
+    
+    if (videoElement && fallbackImage) {
+      const handleVideoError = () => {
+        videoElement.style.display = 'none';
+        fallbackImage.style.display = 'block';
+      };
+      
+      videoElement.addEventListener('error', handleVideoError);
+      
+      // Also handle cases where the video can't play
+      videoElement.addEventListener('stalled', handleVideoError);
+      videoElement.addEventListener('suspend', handleVideoError);
+      
+      return () => {
+        videoElement.removeEventListener('error', handleVideoError);
+        videoElement.removeEventListener('stalled', handleVideoError);
+        videoElement.removeEventListener('suspend', handleVideoError);
+      };
+    }
+  }, []);
   return (
     <section className="relative h-[700px] overflow-hidden">
       {/* Background overlay */}
@@ -13,30 +40,27 @@ export default function Hero() {
       
       {/* Video for desktop */}
       <video
+        ref={videoRef}
         autoPlay
         loop
         muted
         playsInline
         className="absolute inset-0 w-full h-full object-cover hidden md:block"
         poster={steakBackground}
-        onError={(e) => {
-          e.currentTarget.style.display = 'none';
-          const imgEl = e.currentTarget.nextElementSibling as HTMLImageElement;
-          if (imgEl && imgEl.tagName === 'IMG') {
-            imgEl.style.display = 'block';
-          }
-        }}
       >
-        <source src={videoBackground} type="video/mp4" />
+        <source 
+          src={videoBackground} 
+          type="video/mp4"
+        />
         Your browser does not support the video tag.
       </video>
       
       {/* Desktop fallback - steak image if video fails */}
       <img 
+        ref={fallbackImageRef}
         src={steakBackground}
         alt="Steak background"
         className="absolute inset-0 w-full h-full object-cover hidden md:hidden"
-        style={{ display: 'none' }}
       />
       
       {/* Mobile background - steak image */}
