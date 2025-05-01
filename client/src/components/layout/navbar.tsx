@@ -34,11 +34,9 @@ export default function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/">
-            <a className="flex items-center">
-              <span className="font-brand text-3xl text-accent">Andy's</span>
-              <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
-            </a>
+          <Link href="/" className="flex items-center">
+            <span className="font-brand text-3xl text-accent">Andy's</span>
+            <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -47,10 +45,11 @@ export default function Navbar() {
               {navLinks.map((link) => (
                 !link.isAdmin ? (
                   <li key={link.href}>
-                    <Link href={link.href}>
-                      <a className={`nav-link ${isActive(link.href) ? 'text-accent' : 'text-white hover:text-accent'}`}>
-                        {link.label}
-                      </a>
+                    <Link 
+                      href={link.href} 
+                      className={`nav-link ${isActive(link.href) ? 'text-accent' : 'text-white hover:text-accent'}`}
+                    >
+                      {link.label}
                     </Link>
                   </li>
                 ) : null
@@ -72,10 +71,11 @@ export default function Navbar() {
                 )}
               </Button>
               
-              <Link href="/admin">
-                <a className="text-accent hover:text-white transition-colors nav-link">
-                  Admin
-                </a>
+              <Link 
+                href="/admin" 
+                className="text-accent hover:text-white transition-colors nav-link"
+              >
+                Admin
               </Link>
             </div>
           </div>
@@ -118,17 +118,16 @@ export default function Navbar() {
                     <ul className="space-y-4">
                       {navLinks.map((link) => (
                         <li key={link.href}>
-                          <Link href={link.href}>
-                            <a 
-                              className={`block py-2 px-4 rounded-lg ${
-                                isActive(link.href) 
-                                  ? 'bg-primary/20 text-accent' 
-                                  : 'text-white hover:bg-primary/10'
-                              }`}
-                              onClick={() => setMobileMenuOpen(false)}
-                            >
-                              {link.label}
-                            </a>
+                          <Link 
+                            href={link.href}
+                            className={`block py-2 px-4 rounded-lg ${
+                              isActive(link.href) 
+                                ? 'bg-primary/20 text-accent' 
+                                : 'text-white hover:bg-primary/10'
+                            }`}
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {link.label}
                           </Link>
                         </li>
                       ))}
