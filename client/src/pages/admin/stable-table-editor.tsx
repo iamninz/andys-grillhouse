@@ -147,44 +147,10 @@ export default function StableTableEditor() {
           <div>
             <Card>
               <CardHeader>
-                <CardTitle>Tables</CardTitle>
+                <CardTitle>Add New Table</CardTitle>
               </CardHeader>
               <CardContent>
-                {isLoading ? (
-                  <div className="space-y-2">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {tables.map(table => (
-                      <div 
-                        key={table.id}
-                        className={cn(
-                          "p-3 rounded-md border cursor-pointer transition-all",
-                          selectedTableId === table.id 
-                            ? "bg-primary/10 border-primary" 
-                            : "hover:bg-secondary/5 border-gray-200"
-                        )}
-                        onClick={() => handleSelectTable(table.id)}
-                      >
-                        <h3 className="font-medium flex justify-between items-center">
-                          <span>{table.name}</span>
-                          <span className="text-sm text-muted-foreground">
-                            ({table.capacity} seats)
-                          </span>
-                        </h3>
-                        <div className="mt-1 text-xs text-muted-foreground">
-                          Position: X: {table.x}px, Y: {table.y}px
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="mt-6">
-                  <AddTableForm onTableAdded={fetchTables} />
-                </div>
+                <AddTableForm onTableAdded={fetchTables} />
               </CardContent>
             </Card>
             
@@ -255,30 +221,30 @@ export default function StableTableEditor() {
                       {({ zoomIn, zoomOut, resetTransform }) => (
                         <>
                           {/* Zoom controls */}
-                          <div className="absolute left-4 top-4 bg-white p-2 rounded-md shadow-md z-10 flex flex-col gap-2">
+                          <div className="absolute right-3 bottom-3 bg-white p-1 rounded-md shadow-md z-10 flex flex-col gap-1">
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="h-8 w-8 p-0" 
+                              className="h-7 w-7 p-0" 
                               onClick={() => zoomIn(0.1)}
                             >
-                              <ZoomIn className="h-4 w-4" />
+                              <ZoomIn className="h-3 w-3" />
                             </Button>
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="h-8 w-8 p-0" 
+                              className="h-7 w-7 p-0" 
                               onClick={() => zoomOut(0.1)}
                             >
-                              <ZoomOut className="h-4 w-4" />
+                              <ZoomOut className="h-3 w-3" />
                             </Button>
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="h-8 w-8 p-0" 
+                              className="h-7 w-7 p-0" 
                               onClick={() => resetTransform()}
                             >
-                              <Move className="h-4 w-4" />
+                              <Move className="h-3 w-3" />
                             </Button>
                           </div>
                           
@@ -323,21 +289,25 @@ export default function StableTableEditor() {
                       )}
                     </TransformWrapper>
                     
-                    {/* Movement controls directly on the floor plan */}
+                    {/* Movement controls overlay on selected table */}
                     {selectedTable && (
                       <div 
-                        className="absolute right-4 top-4 bg-white p-3 rounded-md border shadow-md"
-                        style={{ zIndex: 100 }}
+                        className="absolute bg-white p-2 rounded-md border shadow-md"
+                        style={{ 
+                          zIndex: 100,
+                          left: `${selectedTable.x + selectedTable.width + 5}px`,
+                          top: `${selectedTable.y - 10}px`
+                        }}
                       >
-                        <div className="text-xs font-medium mb-2">
+                        <div className="text-xs font-medium mb-1">
                           Moving: {selectedTable.name}
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5">
+                        <div className="grid grid-cols-3 gap-1">
                           <div className="col-start-2">
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="w-full h-8 p-0"
+                              className="w-7 h-7 p-0"
                               onClick={() => moveTableUp(selectedTable.id)}
                             >
                               <ArrowUp className="h-3 w-3" />
@@ -348,7 +318,7 @@ export default function StableTableEditor() {
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="w-full h-8 p-0"
+                              className="w-7 h-7 p-0"
                               onClick={() => moveTableLeft(selectedTable.id)}
                             >
                               <ArrowLeft className="h-3 w-3" />
@@ -359,7 +329,7 @@ export default function StableTableEditor() {
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="w-full h-8 p-0"
+                              className="w-7 h-7 p-0"
                               onClick={() => moveTableRight(selectedTable.id)}
                             >
                               <ArrowRight className="h-3 w-3" />
@@ -370,7 +340,7 @@ export default function StableTableEditor() {
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="w-full h-8 p-0"
+                              className="w-7 h-7 p-0"
                               onClick={() => moveTableDown(selectedTable.id)}
                             >
                               <ArrowDown className="h-3 w-3" />
@@ -389,7 +359,7 @@ export default function StableTableEditor() {
                 )}
                 
                 <div className="mt-3 text-sm text-muted-foreground">
-                  <p>Click on a table from the list to select it, then use the arrow buttons to position it.</p>
+                  <p>Click on a table on the floor plan to select it, then use the arrow buttons to position it.</p>
                 </div>
               </CardContent>
             </Card>

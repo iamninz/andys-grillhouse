@@ -28,30 +28,30 @@ export default function FloorPlan({
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
             {/* Zoom controls */}
-            <div className="absolute left-4 top-4 bg-white p-2 rounded-md shadow-md z-10 flex flex-col gap-2">
+            <div className="absolute right-3 bottom-3 bg-white p-1 rounded-md shadow-md z-10 flex flex-col gap-1">
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8 w-8 p-0" 
+                className="h-7 w-7 p-0" 
                 onClick={() => zoomIn(0.1)}
               >
-                <ZoomIn className="h-4 w-4" />
+                <ZoomIn className="h-3 w-3" />
               </Button>
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8 w-8 p-0" 
+                className="h-7 w-7 p-0" 
                 onClick={() => zoomOut(0.1)}
               >
-                <ZoomOut className="h-4 w-4" />
+                <ZoomOut className="h-3 w-3" />
               </Button>
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8 w-8 p-0" 
+                className="h-7 w-7 p-0" 
                 onClick={() => resetTransform()}
               >
-                <Move className="h-4 w-4" />
+                <Move className="h-3 w-3" />
               </Button>
             </div>
             
