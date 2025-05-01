@@ -11,6 +11,7 @@ import {
   SelectItem 
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { TABLE_ZONES } from "@/lib/constants";
 
 interface AddTableFormProps {
   onTableAdded: () => void;
@@ -21,6 +22,7 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
   const [tableName, setTableName] = useState("");
   const [capacity, setCapacity] = useState("2");
   const [shape, setShape] = useState("rectangle-short");
+  const [zone, setZone] = useState(TABLE_ZONES[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const handleSubmit = async (e: React.FormEvent) => {

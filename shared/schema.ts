@@ -30,6 +30,7 @@ export const tables = pgTable("tables", {
   width: integer("width").notNull(),
   height: integer("height").notNull(),
   shape: text("shape").default("circle").notNull(), // circle, rectangle
+  zone: text("zone").default("Main").notNull(), // Bar, Front Dining Area, Outside, etc.
   isActive: boolean("is_active").notNull().default(true),
 });
 

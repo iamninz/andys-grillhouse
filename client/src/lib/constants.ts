@@ -60,6 +60,21 @@ export const ABOUT_IMAGES = [
 // Default table sizes by capacity
 export const TABLE_SIZES = {
   2: { width: 50, height: 50, shape: "circle" },
+  3: { width: 60, height: 60, shape: "circle" },
   4: { width: 70, height: 50, shape: "rectangle" },
   6: { width: 90, height: 50, shape: "rectangle" }
+};
+
+// Table zones for grouping
+export const TABLE_ZONES = [
+  "Bar",
+  "Front Dining Area",
+  "Outside"
+];
+
+// Zone colors for visual differentiation
+export const ZONE_COLORS = {
+  "Bar": "text-amber-800", 
+  "Front Dining Area": "text-emerald-800",
+  "Outside": "text-sky-800"
 };

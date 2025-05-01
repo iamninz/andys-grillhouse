@@ -27,9 +27,10 @@ export default function Hero() {
           {RESTAURANT_INFO.tagline}
         </p>
         <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-          <Link href="/menu" className="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
+            <a 
+              target="_blank" href="/assets/AGH Menu.pdf"  className="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
             View Menu
-          </Link>
+          </a>
           <Link href="/reservation" className="bg-transparent hover:bg-primary text-white border-2 border-white hover:border-primary font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
             Reserve a Table
           </Link>

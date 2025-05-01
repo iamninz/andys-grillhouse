@@ -29,17 +29,17 @@ export default function Home() {
               />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Grilled Ribeye Steak</h3>
-                  <span className="font-bold text-[#7d0910]">$32</span>
+                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Rib Eye</h3>
+                  <span className="font-bold text-[#7d0910]">$51.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
-                  16oz prime cut ribeye grilled to perfection, served with roasted garlic butter and your choice of two sides.
+                  300gm Riverina Angus Grassfed MB3+
                 </p>
                 <div className="flex items-center text-sm text-foreground">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-secondary mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
                   </svg>
-                  <span>Chef's Special</span>
+                  <span>Butcher's Special</span>
                 </div>
               </div>
             </div>
@@ -53,11 +53,11 @@ export default function Home() {
               />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Cedar Plank Salmon</h3>
-                  <span className="font-bold text-[#7d0910]">$28</span>
+                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Grilled Salmon</h3>
+                  <span className="font-bold text-[#7d0910]">$34.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
-                  Wild-caught salmon grilled on a cedar plank with lemon-dill glaze, served with seasonal vegetables.
+                  Crispy skin salmon with fennel ,orange, pomegranate salad side of sweet potatopuree & house tartare$
                 </p>
                 <div className="flex items-center text-sm text-foreground">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-success mr-2" viewBox="0 0 20 20" fill="currentColor">
@@ -77,11 +77,11 @@ export default function Home() {
               />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Signature BBQ Ribs</h3>
-                  <span className="font-bold text-[#7d0910]">$26</span>
+                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Signature Pork Ribs</h3>
+                  <span className="font-bold text-[#7d0910]">$37.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
-                  Full rack of slow-cooked ribs finished on the grill with our house BBQ sauce, served with coleslaw and fries.
+                  Slow cooked ribs in sticky glaze served with chips, appleslaw & corn
                 </p>
                 <div className="flex items-center text-sm text-foreground">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-accent mr-2" viewBox="0 0 20 20" fill="currentColor">
