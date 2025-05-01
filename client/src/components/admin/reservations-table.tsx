@@ -1,6 +1,6 @@
-import { ReservationWithTable } from "@/lib/types";
+import { ReservationWithTable, StatusColors } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { StatusColors, RESERVATION_STATUS } from "@/lib/types";
+import { RESERVATION_STATUS } from "@/lib/constants";
 import { Edit, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -91,9 +91,9 @@ export default function ReservationsTable({
 
   if (sortedReservations.length === 0) {
     return (
-      <div className="bg-white rounded-lg p-8 text-center">
-        <h3 className="font-heading text-xl font-bold mb-2">No Reservations</h3>
-        <p className="text-neutral-dark mb-4">There are no reservations for this date.</p>
+      <div className="bg-white rounded-lg p-8 text-center border border-gray-200">
+        <h3 className="font-heading text-xl font-bold mb-2 text-[#7d0910]">No Reservations</h3>
+        <p className="text-gray-700 mb-4">There are no reservations for this date.</p>
       </div>
     );
   }

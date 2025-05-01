@@ -5,9 +5,10 @@ import ReservationsTable from "@/components/admin/reservations-table";
 import { useReservations } from "@/hooks/use-reservations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import ReservationDetails from "@/components/admin/reservation-details";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Admin() {
   // Get today's date in YYYY-MM-DD format
@@ -16,6 +17,10 @@ export default function Admin() {
   // State for date filter and active tab
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const [activeTab, setActiveTab] = useState<string>("reservations");
+  
+  // Auth hooks for logout functionality
+  const { logoutMutation } = useAuth();
+  const [_, setLocation] = useLocation();
   
   // Fetch reservations for the selected date
   const {
@@ -52,12 +57,33 @@ export default function Admin() {
     return format(date, 'MMMM d, yyyy');
   };
   
+  // Handle logout
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+      setLocation('/auth');
+    } catch (error) {
+      console.error('Failed to logout:', error);
+    }
+  };
+
   return (
     <div className="py-12 bg-neutral-light min-h-screen">
       <div className="container mx-auto px-4">
-        <div className="mb-8">
-          <h1 className="font-heading text-4xl font-bold mb-2">Admin Dashboard</h1>
-          <p className="text-lg text-neutral-dark">Manage reservations, tables, and restaurant layout</p>
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="font-heading text-4xl font-bold mb-2">Admin Dashboard</h1>
+            <p className="text-lg text-gray-700">Manage reservations, tables, and restaurant layout</p>
+          </div>
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2 border-[#7d0910] text-[#7d0910] hover:bg-[#7d0910]/10"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+          >
+            <LogOut className="h-4 w-4" />
+            {logoutMutation.isPending ? "Logging out..." : "Logout"}
+          </Button>
         </div>
         
         <div className="bg-white rounded-xl shadow-xl p-6 md:p-8">

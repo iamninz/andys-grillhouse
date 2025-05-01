@@ -83,11 +83,11 @@ export default function ReservationDetails({
   if (!reservation) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle className="font-heading">Reservation Details</CardTitle>
+        <CardHeader className="border-b">
+          <CardTitle className="font-heading text-[#7d0910]">Reservation Details</CardTitle>
         </CardHeader>
         <CardContent className="text-center py-8">
-          <p className="text-neutral-dark">Select a reservation to view details</p>
+          <p className="text-gray-700">Select a reservation to view details</p>
         </CardContent>
       </Card>
     );
@@ -95,52 +95,52 @@ export default function ReservationDetails({
   
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="font-heading">Reservation Details</CardTitle>
+      <CardHeader className="border-b">
+        <CardTitle className="font-heading text-[#7d0910]">Reservation Details</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
-          <div className="space-y-2">
-            <h3 className="font-semibold text-lg">{reservation.name}</h3>
+          <div className="space-y-4">
+            <h3 className="font-semibold text-lg text-[#7d0910]">{reservation.name}</h3>
             
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              <div className="text-neutral-dark">Date:</div>
-              <div>{formatDate(reservation.date)}</div>
+            <div className="grid grid-cols-2 gap-3 text-sm bg-[#f3eed9]/30 p-3 rounded-md border border-[#bc8379]/20">
+              <div className="font-medium text-gray-700">Date:</div>
+              <div className="font-bold text-gray-900">{formatDate(reservation.date)}</div>
               
-              <div className="text-neutral-dark">Time:</div>
-              <div>{formatTime(reservation.time)}</div>
+              <div className="font-medium text-gray-700">Time:</div>
+              <div className="font-bold text-gray-900">{formatTime(reservation.time)}</div>
               
-              <div className="text-neutral-dark">Guests:</div>
-              <div>{reservation.guests}</div>
+              <div className="font-medium text-gray-700">Guests:</div>
+              <div className="font-bold text-gray-900">{reservation.guests}</div>
               
-              <div className="text-neutral-dark">Table:</div>
-              <div>{reservation.tableName || `Table ${reservation.tableId}`}</div>
+              <div className="font-medium text-gray-700">Table:</div>
+              <div className="font-bold text-gray-900">{reservation.tableName || `Table ${reservation.tableId}`}</div>
               
-              <div className="text-neutral-dark">Phone:</div>
-              <div>{reservation.phone}</div>
+              <div className="font-medium text-gray-700">Phone:</div>
+              <div className="font-bold text-gray-900">{reservation.phone}</div>
               
-              <div className="text-neutral-dark">Email:</div>
-              <div className="truncate">{reservation.email}</div>
+              <div className="font-medium text-gray-700">Email:</div>
+              <div className="font-bold text-gray-900 truncate">{reservation.email}</div>
             </div>
           </div>
           
           {reservation.specialRequests && (
             <div className="space-y-2">
-              <h4 className="font-medium">Special Requests:</h4>
-              <p className="text-sm bg-gray-50 p-3 rounded-md">
+              <h4 className="font-medium text-[#7d0910]">Special Requests:</h4>
+              <p className="text-sm text-gray-700 bg-white p-3 rounded-md border border-gray-200">
                 {reservation.specialRequests}
               </p>
             </div>
           )}
           
           <div className="space-y-2">
-            <h4 className="font-medium">Status:</h4>
+            <h4 className="font-medium text-[#7d0910]">Status:</h4>
             <Select
               value={status}
               onValueChange={handleStatusChange}
               disabled={updateReservation.isPending}
             >
-              <SelectTrigger>
+              <SelectTrigger className="border-gray-300 focus:ring-[#7d0910] focus:border-[#7d0910]">
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
               <SelectContent>
