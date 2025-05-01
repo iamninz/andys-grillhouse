@@ -3,6 +3,14 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Move, Plus } from "lucide-react";
 import { TableWithStatus } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -88,6 +96,8 @@ export default function StableTableEditor() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
+            name: table.name,
+            capacity: table.capacity,
             x: table.x,
             y: table.y
           })
@@ -100,7 +110,7 @@ export default function StableTableEditor() {
       
       toast({
         title: "Success",
-        description: "Table positions saved successfully"
+        description: "Table changes saved successfully"
       });
       
       setHasChanges(false);
@@ -137,7 +147,7 @@ export default function StableTableEditor() {
               className="bg-primary hover:bg-secondary text-white flex items-center gap-2"
             >
               <Save className="h-4 w-4" />
-              Save Positions
+              Save Changes
             </Button>
           </div>
         </div>
@@ -157,45 +167,101 @@ export default function StableTableEditor() {
               </CardContent>
             </Card>
             
-            {/* Delete button for selected table */}
+            {/* Edit table panel */}
             {selectedTable && (
               <Card className="mt-4">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-base">
+                    <span className="text-primary font-bold">{selectedTable.name}</span>
+                    <span className="ml-2 text-sm text-muted-foreground">
+                      (Seats: {selectedTable.capacity})
+                    </span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="py-2">
+                  <div className="space-y-4">
                     <div>
-                      <h3 className="font-medium">Selected: {selectedTable.name}</h3>
-                      <p className="text-xs text-muted-foreground">
-                        ({selectedTable.capacity} seats) • X: {selectedTable.x}px, Y: {selectedTable.y}px
-                      </p>
+                      <label className="block mb-2 font-medium">Table Name</label>
+                      <div className="flex gap-2">
+                        <Input 
+                          value={selectedTable.name}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setTables(prev => prev.map(table => 
+                              table.id === selectedTable.id 
+                                ? { ...table, name: e.target.value } 
+                                : table
+                            ));
+                            setHasChanges(true);
+                          }}
+                        />
+                      </div>
                     </div>
-                    <Button 
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => {
-                        if (!confirm(`Are you sure you want to delete ${selectedTable.name}? This cannot be undone.`)) {
-                          return;
-                        }
-                        
-                        fetch(`/api/tables/${selectedTable.id}`, {
-                          method: 'DELETE'
-                        })
-                        .then(response => {
-                          if (!response.ok) throw new Error('Failed to delete table');
-                          setTables(prev => prev.filter(t => t.id !== selectedTable.id));
-                          setSelectedTableId(null);
-                          toast({ title: "Success", description: "Table deleted successfully" });
-                        })
-                        .catch(() => {
-                          toast({ 
-                            title: "Error", 
-                            description: "Failed to delete table", 
-                            variant: "destructive" 
+                    
+                    <div>
+                      <label className="block mb-2 font-medium">Capacity</label>
+                      <Select 
+                        value={selectedTable.capacity.toString()} 
+                        onValueChange={(val: string) => {
+                          setTables(prev => prev.map(table => 
+                            table.id === selectedTable.id 
+                              ? { ...table, capacity: parseInt(val) } 
+                              : table
+                          ));
+                          setHasChanges(true);
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select capacity" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 Person</SelectItem>
+                          <SelectItem value="2">2 People</SelectItem>
+                          <SelectItem value="4">4 People</SelectItem>
+                          <SelectItem value="6">6 People</SelectItem>
+                          <SelectItem value="8">8 People</SelectItem>
+                          <SelectItem value="10">10 People</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="pt-2 flex justify-between">
+                      <Button 
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => {
+                          if (!confirm(`Are you sure you want to delete ${selectedTable.name}? This cannot be undone.`)) {
+                            return;
+                          }
+                          
+                          fetch(`/api/tables/${selectedTable.id}`, {
+                            method: 'DELETE'
+                          })
+                          .then(response => {
+                            if (!response.ok) throw new Error('Failed to delete table');
+                            setTables(prev => prev.filter(t => t.id !== selectedTable.id));
+                            setSelectedTableId(null);
+                            toast({ title: "Success", description: "Table deleted successfully" });
+                          })
+                          .catch(() => {
+                            toast({ 
+                              title: "Error", 
+                              description: "Failed to delete table", 
+                              variant: "destructive" 
+                            });
                           });
-                        });
-                      }}
-                    >
-                      Delete Table
-                    </Button>
+                        }}
+                      >
+                        Delete Table
+                      </Button>
+                      
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedTableId(null)}
+                      >
+                        Close
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -355,7 +421,7 @@ export default function StableTableEditor() {
                 
                 {hasChanges && (
                   <div className="mt-3 px-4 py-2 bg-amber-50 text-amber-800 rounded-md text-sm">
-                    You have unsaved changes. Click "Save Positions" when you're done.
+                    You have unsaved changes. Click "Save Changes" when you're done.
                   </div>
                 )}
                 
