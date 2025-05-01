@@ -30,8 +30,11 @@ export default function Navbar() {
     return location.startsWith(path);
   };
 
+  // Use transparent navbar only on home page, colored navbar elsewhere
+  const isHomePage = location === "/";
+  
   return (
-    <nav className="bg-transparent py-3 fixed w-full z-50">
+    <nav className={`${isHomePage ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50`}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Menu Links (Left) */}

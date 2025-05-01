@@ -53,8 +53,13 @@ export default function AuthPage() {
     await registerMutation.mutateAsync(values);
   };
 
-  // Redirect to home if user is already logged in
+  // Redirect based on user role
   if (user) {
+    // If admin, go to admin dashboard
+    if (user.isAdmin) {
+      return <Redirect to="/admin" />;
+    }
+    // Otherwise go to home
     return <Redirect to="/" />;
   }
 
