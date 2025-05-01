@@ -108,11 +108,27 @@ export default function ReservationForm({
   
   return (
     <div>
-      <h3 className="font-heading text-2xl font-bold mb-6">Reservation Details</h3>
+      <div className="flex flex-wrap justify-between items-center mb-6">
+        <h3 className="font-heading text-2xl font-bold">Reservation Details</h3>
+        <div className="flex items-center gap-2 mt-2 md:mt-0">
+          <div className="bg-success/20 text-success px-3 py-1 rounded-full text-sm font-medium flex items-center">
+            <span className="w-2 h-2 bg-success rounded-full mr-2"></span>
+            <span>Available</span>
+          </div>
+          <div className="bg-alert/20 text-alert px-3 py-1 rounded-full text-sm font-medium flex items-center">
+            <span className="w-2 h-2 bg-alert rounded-full mr-2"></span>
+            <span>Reserved</span>
+          </div>
+          <div className="bg-accent/20 text-accent px-3 py-1 rounded-full text-sm font-medium flex items-center">
+            <span className="w-2 h-2 bg-accent rounded-full mr-2"></span>
+            <span>Selected</span>
+          </div>
+        </div>
+      </div>
       
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <FormField
               control={form.control}
               name="name"
@@ -140,9 +156,7 @@ export default function ReservationForm({
                 </FormItem>
               )}
             />
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
             <FormField
               control={form.control}
               name="phone"
@@ -186,7 +200,7 @@ export default function ReservationForm({
             />
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <FormField
               control={form.control}
               name="date"
@@ -248,6 +262,27 @@ export default function ReservationForm({
                 </FormItem>
               )}
             />
+            
+            <div className="flex items-center gap-2">
+              <div className="bg-white border rounded p-2 flex-1">
+                <p className="text-sm font-medium text-neutral-dark">
+                  Selected Table: <span className="font-bold">
+                    {selectedTable ? selectedTable.name : "None"}
+                  </span>
+                </p>
+                <p className="text-xs text-neutral-dark italic mt-1">
+                  Please select your preferred table from the floor plan below.
+                </p>
+              </div>
+              
+              <Button
+                type="submit"
+                className="bg-primary hover:bg-secondary text-white font-bold h-full"
+                disabled={isLoading || createReservation.isPending}
+              >
+                {createReservation.isPending ? "Processing..." : "Reserve"}
+              </Button>
+            </div>
           </div>
           
           <FormField
@@ -259,7 +294,7 @@ export default function ReservationForm({
                 <FormControl>
                   <Textarea
                     placeholder="Let us know if you have any special requests"
-                    className="resize-none"
+                    className="resize-none h-20"
                     {...field}
                   />
                 </FormControl>
@@ -268,26 +303,7 @@ export default function ReservationForm({
             )}
           />
           
-          <div>
-            <p className="text-sm text-neutral-dark mb-2">
-              Selected Table: <span className="font-bold">
-                {selectedTable ? selectedTable.name : "None"}
-              </span>
-            </p>
-            <p className="text-xs text-neutral-dark italic">
-              Please select your preferred table from the floor plan.
-            </p>
-          </div>
-          
-          <Button
-            type="submit"
-            className="w-full bg-primary hover:bg-secondary text-white font-bold"
-            disabled={isLoading || createReservation.isPending}
-          >
-            {createReservation.isPending ? "Processing..." : "Complete Reservation"}
-          </Button>
-          
-          <p className="mt-2 text-xs text-center text-neutral-dark">
+          <p className="text-xs text-center text-neutral-dark">
             By reserving a table, you agree to our reservation policy.
           </p>
         </form>

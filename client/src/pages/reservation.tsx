@@ -57,8 +57,8 @@ export default function Reservation() {
       {/* Reservation Section */}
       <section className="py-16 bg-neutral-light">
         <div className="container mx-auto px-4">
-          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 gap-10">
               {/* Reservation Form */}
               <ReservationForm 
                 selectedDate={selectedDate}

@@ -30,31 +30,12 @@ export default function TableSelector({
   
   return (
     <div>
-      <h3 className="font-heading text-2xl font-bold mb-6">Table Selection</h3>
-      
-      {/* Date and Time Info */}
-      <div className="mb-4">
-        <p className="text-sm font-medium text-neutral-dark">
-          Showing available tables for:
-        </p>
-        <p className="font-bold text-primary">
-          {selectedDate} at {formatTime(selectedTime)}
-        </p>
-      </div>
-      
-      {/* Table Legend */}
-      <div className="flex flex-wrap items-center mb-4 gap-4">
-        <div className="flex items-center">
-          <div className="w-4 h-4 bg-success rounded-full mr-2"></div>
-          <span className="text-sm">Available</span>
-        </div>
-        <div className="flex items-center">
-          <div className="w-4 h-4 bg-alert rounded-full mr-2"></div>
-          <span className="text-sm">Reserved</span>
-        </div>
-        <div className="flex items-center">
-          <div className="w-4 h-4 bg-accent rounded-full mr-2"></div>
-          <span className="text-sm">Selected</span>
+      <div className="flex justify-between items-center mb-6">
+        <h3 className="font-heading text-2xl font-bold">Floor Plan</h3>
+        <div className="bg-white rounded-lg p-2 border">
+          <p className="text-sm font-medium text-neutral-dark">
+            Showing tables for: <span className="font-bold text-primary">{selectedDate} at {formatTime(selectedTime)}</span>
+          </p>
         </div>
       </div>
       
@@ -68,6 +49,10 @@ export default function TableSelector({
           onTableSelect={onTableSelect} 
         />
       )}
+      
+      <p className="mt-4 text-center text-sm text-neutral-dark">
+        Select an available table by clicking on it in the floor plan above.
+      </p>
     </div>
   );
 }

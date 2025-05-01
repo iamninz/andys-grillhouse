@@ -12,11 +12,9 @@ export default function Footer() {
           {/* Restaurant Info */}
           <div>
             <div className="mb-6">
-              <Link href="/">
-                <a className="flex items-center">
-                  <span className="font-brand text-4xl text-accent">Andy's</span>
-                  <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
-                </a>
+              <Link href="/" className="flex items-center">
+                <span className="font-brand text-4xl text-accent">Andy's</span>
+                <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
               </Link>
             </div>
             <p className="mb-6">
@@ -43,12 +41,12 @@ export default function Footer() {
           <div>
             <h3 className="font-heading text-xl font-bold mb-6">Quick Links</h3>
             <ul className="space-y-3">
-              <li><Link href="/"><a className="hover:text-accent transition duration-300">Home</a></Link></li>
-              <li><Link href="/menu"><a className="hover:text-accent transition duration-300">Menu</a></Link></li>
-              <li><Link href="/#about"><a className="hover:text-accent transition duration-300">About Us</a></Link></li>
-              <li><Link href="/reservation"><a className="hover:text-accent transition duration-300">Reservations</a></Link></li>
-              <li><Link href="/#contact"><a className="hover:text-accent transition duration-300">Contact</a></Link></li>
-              <li><Link href="/admin"><a className="hover:text-accent transition duration-300">Admin</a></Link></li>
+              <li><Link href="/" className="hover:text-accent transition duration-300">Home</Link></li>
+              <li><Link href="/menu" className="hover:text-accent transition duration-300">Menu</Link></li>
+              <li><Link href="/#about" className="hover:text-accent transition duration-300">About Us</Link></li>
+              <li><Link href="/reservation" className="hover:text-accent transition duration-300">Reservations</Link></li>
+              <li><Link href="/#contact" className="hover:text-accent transition duration-300">Contact</Link></li>
+              <li><Link href="/admin" className="hover:text-accent transition duration-300">Admin</Link></li>
             </ul>
           </div>
           
