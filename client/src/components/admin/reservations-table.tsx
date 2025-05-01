@@ -47,6 +47,16 @@ export default function ReservationsTable({
     }
   };
   
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return format(date, 'MMM d, yyyy');
+    } catch (e) {
+      return dateString;
+    }
+  };
+  
   // Format time from 24h to 12h
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(":");
@@ -56,9 +66,15 @@ export default function ReservationsTable({
     return `${hour12}:${minutes} ${ampm}`;
   };
   
-  // Sort reservations by time
+  // Sort reservations by date, time, and status
   const sortedReservations = [...reservations].sort((a, b) => {
-    // First sort by status (seated first, then confirmed, then pending)
+    // First check for the date
+    const dateCompare = a.date.localeCompare(b.date);
+    if (dateCompare !== 0) {
+      return dateCompare;
+    }
+    
+    // If same date, check status (seated first, then confirmed, then pending)
     const statusOrder = {
       seated: 0,
       confirmed: 1,
@@ -74,7 +90,7 @@ export default function ReservationsTable({
       return statusA - statusB;
     }
     
-    // Then sort by time
+    // If same status, sort by time
     return a.time.localeCompare(b.time);
   });
   
@@ -103,6 +119,7 @@ export default function ReservationsTable({
       <table className="min-w-full bg-white rounded-lg overflow-hidden border border-gray-200 shadow-sm">
         <thead className="bg-primary text-white">
           <tr>
+            <th className="py-3 px-4 text-left font-medium">Date</th>
             <th className="py-3 px-4 text-left font-medium">Time</th>
             <th className="py-3 px-4 text-left font-medium">Name</th>
             <th className="py-3 px-4 text-left font-medium">Guests</th>
@@ -120,6 +137,7 @@ export default function ReservationsTable({
               }`}
               onClick={() => handleSelectReservation(reservation)}
             >
+              <td className="py-3 px-4">{formatDate(reservation.date)}</td>
               <td className="py-3 px-4">{formatTime(reservation.time)}</td>
               <td className="py-3 px-4">{reservation.name}</td>
               <td className="py-3 px-4">{reservation.guests}</td>
