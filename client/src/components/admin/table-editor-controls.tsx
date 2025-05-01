@@ -51,6 +51,7 @@ interface TableEditorControlsProps {
     shape: string;
     width: number;
     height: number;
+    zone: string;
   }) => Promise<void>;
   selectedTable: TableWithStatus | null;
   deleteTable: (id: number) => Promise<void>;
@@ -243,6 +244,34 @@ export default function TableEditorControls({
                 />
               </div>
               
+              <FormField
+                control={form.control}
+                name="zone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Zone</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select zone" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {TABLE_ZONES.map((zone) => (
+                          <SelectItem key={zone} value={zone}>
+                            {zone}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
               <Button 
                 type="submit" 
                 className="w-full bg-primary hover:bg-secondary"
@@ -355,6 +384,34 @@ export default function TableEditorControls({
                   />
                 </div>
                 
+                <FormField
+                  control={editForm.control}
+                  name="zone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Zone</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select zone" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {TABLE_ZONES.map((zone) => (
+                            <SelectItem key={zone} value={zone}>
+                              {zone}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
                 <div className="flex gap-2">
                   <Button 
                     type="button" 
@@ -404,6 +461,9 @@ export default function TableEditorControls({
                 
                 <div className="text-neutral-dark font-medium">Size:</div>
                 <div>{selectedTable.width}×{selectedTable.height}</div>
+                
+                <div className="text-neutral-dark font-medium">Zone:</div>
+                <div>{selectedTable.zone || TABLE_ZONES[0]}</div>
               </div>
               
               <div className="flex gap-2 pt-2">
