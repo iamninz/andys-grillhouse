@@ -54,8 +54,8 @@ export default function Navbar() {
   const isHomePage = location === "/";
   
   return (
-    <nav className={`${isHomePage && !scrolled ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-colors duration-300`}>
-      <div className="container mx-auto px-4">
+    <nav className={`${isHomePage && !scrolled ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-all duration-300`}>
+      <div className="container mx-auto px-4 max-w-6xl">
         <div className="flex items-center justify-between">
           {/* Menu Links (Left) */}
           <div className="hidden lg:flex items-center">
@@ -81,9 +81,13 @@ export default function Navbar() {
           </div>
           
           {/* Logo (Center) */}
-          <div className="flex justify-center">
-            <Link href="/" className="flex items-center">
-              <img src={logoPath} alt="Andy's Grillhouse" className="h-16" />
+          <div className="flex justify-center flex-grow">
+            <Link href="/" className="flex items-center justify-center">
+              <img 
+                src={logoPath} 
+                alt="Andy's Grillhouse" 
+                className={`transition-all duration-300 ${scrolled ? 'h-12' : 'h-20'}`} 
+              />
             </Link>
           </div>
           
@@ -115,8 +119,8 @@ export default function Navbar() {
               </Link>
             )}
             
-            {/* Login/Logout Button */}
-            {user ? (
+            {/* Logout Button (only shown if user is logged in) */}
+            {user && (
               <Button 
                 variant="outline" 
                 size="sm"
@@ -127,12 +131,6 @@ export default function Navbar() {
                 <LogOut className="h-4 w-4 mr-1" />
                 Logout
               </Button>
-            ) : (
-              <Link href="/auth">
-                <Button variant="ghost" size="sm" className="text-white">
-                  Login
-                </Button>
-              </Link>
             )}
           </div>
 
