@@ -8,7 +8,7 @@ export default function Hero() {
   return (
     <section className="relative h-[700px] overflow-hidden">
       {/* Background overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/40 to-black/60 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/50 to-black/70 z-10"></div>
       
       {/* Video for desktop */}
       <video
@@ -40,7 +40,7 @@ export default function Hero() {
       
       {/* Mobile background - steak image */}
       <img 
-        src="/assets/mobile-hero-bg.jpg"
+        src="/assets/steak-background.jpg"
         alt="Steak background"
         className="absolute inset-0 w-full h-full object-cover block md:hidden"
       />
