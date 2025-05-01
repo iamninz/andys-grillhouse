@@ -27,12 +27,16 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/menu" component={Menu} />
-          <Route path="/reservation" component={Reservation} />
-          <Route path="/admin" component={Admin} />
-          <Route path="/admin/table-editor" component={TableEditor} />
-          <Route path="/admin/basic-table-editor" component={BasicTableEditor} />
-          <Route path="/admin/improved-table-editor" component={ImprovedTableEditor} />
-          <Route path="/admin/stable-table-editor" component={StableTableEditor} />
+          <Route path="/auth" component={AuthPage} />
+          <ProtectedRoute path="/reservation" component={Reservation} />
+          
+          {/* Admin routes with admin-only restrictions */}
+          <ProtectedRoute path="/admin" component={Admin} adminOnly={true} />
+          <ProtectedRoute path="/admin/table-editor" component={TableEditor} adminOnly={true} />
+          <ProtectedRoute path="/admin/basic-table-editor" component={BasicTableEditor} adminOnly={true} />
+          <ProtectedRoute path="/admin/improved-table-editor" component={ImprovedTableEditor} adminOnly={true} />
+          <ProtectedRoute path="/admin/stable-table-editor" component={StableTableEditor} adminOnly={true} />
+          
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -44,10 +48,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

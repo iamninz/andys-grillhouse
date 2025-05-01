@@ -2,25 +2,27 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, UserCircle } from "lucide-react";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
 import logoPath from "@/assets/logo.png";
 
 export default function Navbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, logoutMutation } = useAuth();
 
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
-    { href: "/reservation", label: "Reservations" },
+    { href: "/reservation", label: "Reservations", requiresAuth: true },
     { href: "/#about", label: "About" },
     { href: "/#contact", label: "Contact" },
-    { href: "/admin", label: "Admin", isAdmin: true }
+    { href: "/admin", label: "Admin", requiresAdmin: true }
   ];
 
   const isActive = (path: string) => {
