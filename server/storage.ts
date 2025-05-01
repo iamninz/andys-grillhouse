@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { pool } from "./db";
 import { users, tables, reservations, menuCategories, menuItems } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { 
@@ -8,8 +9,13 @@ import {
   type MenuCategory, type InsertMenuCategory,
   type MenuItem, type InsertMenuItem 
 } from "@shared/schema";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
 
 export interface IStorage {
+  // Session store for authentication
+  sessionStore: session.Store;
+
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -44,6 +50,18 @@ export interface IStorage {
 
 // Database storage implementation
 export class DatabaseStorage implements IStorage {
+  // Session store for authentication
+  sessionStore: session.Store;
+
+  constructor() {
+    const PostgresStore = connectPg(session);
+    this.sessionStore = new PostgresStore({
+      pool,
+      tableName: 'session',
+      createTableIfMissing: true,
+    });
+  }
+
   // User operations
   async getUser(id: number): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));

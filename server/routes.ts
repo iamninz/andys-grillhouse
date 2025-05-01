@@ -1,6 +1,7 @@
-import express, { type Express, Request, Response } from "express";
+import express, { type Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth } from "./auth";
 import { z } from "zod";
 import { 
   insertTableSchema, 
@@ -8,6 +9,14 @@ import {
   insertMenuCategorySchema,
   insertMenuItemSchema 
 } from "@shared/schema";
+
+// Middleware to check if user is admin
+function isAdmin(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated() && req.user.isAdmin) {
+    return next();
+  }
+  res.status(403).json({ message: "Access denied. Admin privileges required." });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API routes
