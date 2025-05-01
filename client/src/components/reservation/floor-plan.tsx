@@ -16,59 +16,107 @@ export default function FloorPlan({
   onTableSelect 
 }: FloorPlanProps) {
   return (
-    <div className="relative bg-gray-100 p-4 rounded-lg border border-gray-300 h-[400px]">
-      {/* Wall decorations */}
-      <div className="absolute top-2 left-2 right-2 h-4 bg-primary/20 rounded flex items-center justify-around">
-        <div className="w-2 h-2 bg-primary rounded-full"></div>
-        <div className="w-2 h-2 bg-primary rounded-full"></div>
-        <div className="w-2 h-2 bg-primary rounded-full"></div>
-      </div>
-      
-      {/* Tables */}
-      {tables.map((table) => {
-        // Determine status color
-        let bgColor;
-        if (selectedTable?.id === table.id) {
-          bgColor = "#FF9800"; // Accent orange
-        } else if (table.status === "reserved") {
-          bgColor = "#F44336"; // Alert red
-        } else {
-          bgColor = "#4CAF50"; // Success green
-        }
-        
-        // Determine shape class
-        const shapeClass = table.shape === "circle" ? "rounded-full" : "rounded-md";
-        
-        // Determine interactivity
-        const isInteractive = table.status !== "reserved";
-        const cursorClass = isInteractive ? "cursor-pointer" : "cursor-not-allowed";
-        
-        return (
-          <div
-            key={table.id}
-            className={`${cursorClass} ${shapeClass} flex items-center justify-center absolute shadow-md transition-all duration-200`}
-            style={{
-              top: `${table.y}px`,
-              left: `${table.x}px`,
-              width: `${table.width}px`,
-              height: `${table.height}px`,
-              background: bgColor,
-              border: '1px solid rgba(0,0,0,0.1)',
-              boxShadow: selectedTable?.id === table.id ? '0 0 0 3px #FFB300, 0 2px 4px rgba(0,0,0,0.2)' : '0 2px 4px rgba(0,0,0,0.2)',
-              transform: selectedTable?.id === table.id ? 'scale(1.05)' : 'scale(1)',
-              opacity: table.status === "reserved" ? 0.7 : 1
-            }}
-            onClick={() => isInteractive && onTableSelect(table)}
-          >
-            <div className="text-white text-center">
-              <span className="font-bold">{table.name}</span>
-              {(table.width > 100 || table.height > 100) && 
-                <div className="text-xs mt-1">({table.capacity} seats)</div>
-              }
+    <div className="relative bg-gray-100 rounded-lg border border-gray-300 h-[400px]">
+      <TransformWrapper
+        initialScale={1}
+        minScale={0.5}
+        maxScale={2.5}
+        centerOnInit
+        limitToBounds={false}
+        wheel={{ step: 0.1 }}
+      >
+        {({ zoomIn, zoomOut, resetTransform }) => (
+          <>
+            {/* Zoom controls */}
+            <div className="absolute left-4 top-4 bg-white p-2 rounded-md shadow-md z-10 flex flex-col gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-8 w-8 p-0" 
+                onClick={() => zoomIn(0.1)}
+              >
+                <ZoomIn className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-8 w-8 p-0" 
+                onClick={() => zoomOut(0.1)}
+              >
+                <ZoomOut className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-8 w-8 p-0" 
+                onClick={() => resetTransform()}
+              >
+                <Move className="h-4 w-4" />
+              </Button>
             </div>
-          </div>
-        );
-      })}
+            
+            <TransformComponent 
+              wrapperStyle={{ width: "100%", height: "100%" }}
+              contentStyle={{ width: "100%", height: "100%" }}
+            >
+              <div className="relative w-full h-full p-4">
+                {/* Wall decorations */}
+                <div className="absolute top-2 left-2 right-2 h-4 bg-primary/20 rounded flex items-center justify-around">
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+                </div>
+                
+                {/* Tables */}
+                {tables.map((table) => {
+                  // Determine status color
+                  let bgColor;
+                  if (selectedTable?.id === table.id) {
+                    bgColor = "#FF9800"; // Accent orange
+                  } else if (table.status === "reserved") {
+                    bgColor = "#F44336"; // Alert red
+                  } else {
+                    bgColor = "#4CAF50"; // Success green
+                  }
+                  
+                  // Determine shape class
+                  const shapeClass = table.shape === "circle" ? "rounded-full" : "rounded-md";
+                  
+                  // Determine interactivity
+                  const isInteractive = table.status !== "reserved";
+                  const cursorClass = isInteractive ? "cursor-pointer" : "cursor-not-allowed";
+                  
+                  return (
+                    <div
+                      key={table.id}
+                      className={`${cursorClass} ${shapeClass} flex items-center justify-center absolute shadow-md transition-all duration-200`}
+                      style={{
+                        top: `${table.y}px`,
+                        left: `${table.x}px`,
+                        width: `${table.width}px`,
+                        height: `${table.height}px`,
+                        background: bgColor,
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        boxShadow: selectedTable?.id === table.id ? '0 0 0 3px #FFB300, 0 2px 4px rgba(0,0,0,0.2)' : '0 2px 4px rgba(0,0,0,0.2)',
+                        transform: selectedTable?.id === table.id ? 'scale(1.05)' : 'scale(1)',
+                        opacity: table.status === "reserved" ? 0.7 : 1
+                      }}
+                      onClick={() => isInteractive && onTableSelect(table)}
+                    >
+                      <div className="text-white text-center">
+                        <span className="font-bold">{table.name}</span>
+                        {(table.width > 100 || table.height > 100) && 
+                          <div className="text-xs mt-1">({table.capacity} seats)</div>
+                        }
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </TransformComponent>
+          </>
+        )}
+      </TransformWrapper>
     </div>
   );
 }
