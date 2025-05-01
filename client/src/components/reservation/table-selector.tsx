@@ -60,7 +60,7 @@ export default function TableSelector({
       
       {/* Floor Plan */}
       {isLoading ? (
-        <Skeleton className="w-full h-[400px] rounded-lg" />
+        <Skeleton className="w-full h-[500px] rounded-lg" />
       ) : (
         <FloorPlan 
           tables={tables} 

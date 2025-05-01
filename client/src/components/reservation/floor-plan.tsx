@@ -15,8 +15,17 @@ export default function FloorPlan({
   selectedTable, 
   onTableSelect 
 }: FloorPlanProps) {
+  // Find the maximum x coordinate of any table to ensure proper width
+  const maxX = tables.length > 0 
+    ? Math.max(...tables.map(table => table.x + (table.width || 0))) 
+    : 0;
+  
+  // Calculate minimum content width to ensure all tables are visible
+  // Add extra padding to ensure tables on the edge are fully visible
+  const minContentWidth = maxX + 100; // Adding 100px for padding
+  
   return (
-    <div className="relative bg-gray-100 rounded-lg border border-gray-300 h-[400px]">
+    <div className="relative bg-gray-100 rounded-lg border border-gray-300 h-[500px]">
       <TransformWrapper
         initialScale={1}
         minScale={0.5}
@@ -57,7 +66,11 @@ export default function FloorPlan({
             
             <TransformComponent 
               wrapperStyle={{ width: "100%", height: "100%" }}
-              contentStyle={{ width: "100%", height: "100%" }}
+              contentStyle={{ 
+                width: "100%", 
+                height: "100%",
+                minWidth: `${minContentWidth}px` 
+              }}
             >
               <div className="relative w-full h-full p-4">
                 {/* Wall decorations */}
