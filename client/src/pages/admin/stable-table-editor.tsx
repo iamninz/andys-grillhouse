@@ -216,6 +216,7 @@ export default function StableTableEditor() {
                         <SelectContent>
                           <SelectItem value="1">1 Person</SelectItem>
                           <SelectItem value="2">2 People</SelectItem>
+                          <SelectItem value="3">3 People</SelectItem>
                           <SelectItem value="4">4 People</SelectItem>
                           <SelectItem value="6">6 People</SelectItem>
                           <SelectItem value="8">8 People</SelectItem>
