@@ -32,7 +32,9 @@ export const useTables = (date?: string, time?: string) => {
         reservation.tableId === table.id && 
         reservation.date === date && 
         reservation.time === time &&
-        reservation.status !== 'cancelled'
+        (reservation.status === 'pending' || 
+         reservation.status === 'confirmed' || 
+         reservation.status === 'seated')
     );
     
     const isSelected = selectedTable?.id === table.id;

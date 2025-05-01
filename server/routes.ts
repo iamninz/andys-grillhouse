@@ -146,7 +146,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reservation => 
           reservation.tableId === validatedData.tableId && 
           reservation.time === validatedData.time &&
-          reservation.status !== "cancelled"
+          (reservation.status === "pending" || 
+           reservation.status === "confirmed" || 
+           reservation.status === "seated")
       );
       
       if (tableReserved) {
