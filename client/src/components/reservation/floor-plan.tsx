@@ -98,7 +98,7 @@ export default function FloorPlan({
                     <div 
                       key={`zone-${zone}`}
                       className={cn(
-                        "absolute px-3 py-1 rounded-md bg-white",
+                        "absolute px-3 py-1 rounded-md bg-white z-10",
                         "text-xs font-bold shadow-md pointer-events-none border",
                         colorClass
                       )}

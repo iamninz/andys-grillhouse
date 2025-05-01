@@ -3,6 +3,7 @@ import { TableWithStatus } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { AlertCircle } from "lucide-react";
+import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 
 // Simple click-to-place implementation instead of dragging
 interface ClickableFloorPlanProps {
@@ -114,21 +115,55 @@ export default function ClickableFloorPlan({
           <div className="w-2 h-2 bg-primary rounded-full"></div>
         </div>
         
-        {/* Bar area */}
-        <div className="absolute top-12 right-8 w-24 h-12 bg-primary/30 rounded-sm flex items-center justify-center">
-          <span className="text-xs text-primary font-bold">BAR</span>
-        </div>
+        {/* Zone Labels - z-10 to appear over tables */}
+        {TABLE_ZONES.map(zone => {
+          // Find tables in this zone
+          const tablesInZone = tables.filter(t => t.zone === zone);
+          if (tablesInZone.length === 0) return null;
+          
+          // Calculate average position for the zone label
+          const avgX = tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length;
+          const avgY = tablesInZone.reduce((sum, t) => sum + t.y, 0) / tablesInZone.length - 30;
+          
+          // Get the zone color class
+          const colorClass = ZONE_COLORS[zone as keyof typeof ZONE_COLORS] || "text-gray-700";
+          
+          return (
+            <div 
+              key={`zone-${zone}`}
+              className={cn(
+                "absolute px-3 py-1 rounded-md bg-white z-10",
+                "text-xs font-bold shadow-md pointer-events-none border",
+                colorClass
+              )}
+              style={{
+                left: `${avgX}px`,
+                top: `${avgY}px`,
+                transform: 'translate(-50%, -50%)'
+              }}
+            >
+              {zone}
+            </div>
+          );
+        })}
         
         {/* Tables */}
         {tables.map((table) => {
-          // Determine status color
-          let bgColor = "#4CAF50"; // Success green
-          let textColor = "text-white";
+          // Determine zone-based color
+          const zone = table.zone || TABLE_ZONES[0];
+          let bgColor;
           
           if (selectedTable?.id === table.id) {
             bgColor = "#FF9800"; // Accent orange
-            textColor = "text-white";
+          } else {
+            // Use zone-based colors when available
+            bgColor = zone === "Bar" ? "#D97706" // amber-600 
+              : zone === "Front Dining Area" ? "#059669" // emerald-600
+              : zone === "Outside" ? "#0284C7" // sky-600
+              : "#4CAF50"; // Default green
           }
+          
+          let textColor = "text-white";
           
           // Determine shape class
           const shape = table.shape || "circle";
