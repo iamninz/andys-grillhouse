@@ -54,9 +54,9 @@ export default function Navbar() {
   const isHomePage = location === "/";
   
   return (
-    <nav className={`${isHomePage && !scrolled ? 'bg-transparent backdrop-blur-sm bg-black/10' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-all duration-300`}>
+    <nav className={`${isHomePage && !scrolled ? 'bg-transparent backdrop-blur-sm bg-black/10' : 'bg-[#7d0910]'} py-5 fixed w-full z-50 transition-all duration-300`}>
       <div className="container mx-auto px-4 max-w-6xl">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-18 pt-1">
           {/* Menu Links (Left) */}
           <div className="hidden lg:flex items-center">
             <ul className="flex space-x-6">
@@ -144,9 +144,9 @@ export default function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="bg-[#7d0910] text-white p-0 border-l border-secondary/30">
                 <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-[#7d0910]/80">
+                  <div className="flex items-center justify-between p-5 border-b border-secondary/30 bg-[#7d0910]/80">
                     <div className="flex items-center">
-                      <img src={logoPath} alt="Andy's Grillhouse" className="h-10" />
+                      <img src={logoPath} alt="Andy's Grillhouse" className="h-12" />
                     </div>
                   </div>
                   
