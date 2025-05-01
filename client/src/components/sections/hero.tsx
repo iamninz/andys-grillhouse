@@ -49,7 +49,7 @@ export default function Hero() {
         poster={steakBackground}
       >
         <source 
-          src="/videos/0_Steak_Grilling_3840x2020.mp4" 
+          src="/public/videos/0_Steak_Grilling_3840x2020.mp4" 
           type="video/mp4"
         />
         Your browser does not support the video tag.
