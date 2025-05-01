@@ -7,16 +7,26 @@ export default function Hero() {
     <section className="relative h-[700px] overflow-hidden">
       {/* Video background with overlay */}
       <div className="absolute inset-0 bg-black opacity-50 z-10"></div>
+      {/* Video for desktop */}
       <video
         autoPlay
         loop
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-cover hidden md:block"
       >
         <source src={videoBackground} type="video/mp4" />
         Your browser does not support the video tag.
       </video>
+      
+      {/* Static image background for mobile */}
+      <div 
+        className="absolute inset-0 w-full h-full md:hidden bg-cover bg-center bg-no-repeat"
+        style={{ 
+          backgroundImage: 'url("/assets/mobile-hero-bg.jpg")',
+          backgroundPosition: 'center center',
+        }}
+      ></div>
       
       {/* Content overlay */}
       <div className="relative z-20 container mx-auto px-4 h-full flex flex-col justify-center items-center text-center max-w-6xl">

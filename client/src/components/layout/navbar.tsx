@@ -54,7 +54,7 @@ export default function Navbar() {
   const isHomePage = location === "/";
   
   return (
-    <nav className={`${isHomePage && !scrolled ? 'bg-transparent' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-all duration-300`}>
+    <nav className={`${isHomePage && !scrolled ? 'bg-transparent backdrop-blur-sm bg-black/10' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-all duration-300`}>
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="flex items-center justify-between">
           {/* Menu Links (Left) */}
@@ -81,12 +81,12 @@ export default function Navbar() {
           </div>
           
           {/* Logo (Center) */}
-          <div className="flex justify-center flex-grow">
-            <Link href="/" className="flex items-center justify-center">
+          <div className="flex-1 flex justify-center items-center lg:flex-grow">
+            <Link href="/" className="flex items-center">
               <img 
                 src={logoPath} 
                 alt="Andy's Grillhouse" 
-                className={`transition-all duration-300 ${scrolled ? 'h-12' : 'h-20'}`} 
+                className={`transition-all duration-300 ${scrolled ? 'h-10 md:h-12' : 'h-16 md:h-20'}`} 
               />
             </Link>
           </div>
@@ -138,17 +138,17 @@ export default function Navbar() {
           <div className="lg:hidden flex items-center">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white">
+                <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 relative z-50 flex items-center justify-center">
                   <Menu className="h-6 w-6" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="bg-neutral-dark text-white p-0">
+              <SheetContent side="right" className="bg-[#7d0910] text-white p-0 border-l border-secondary/30">
                 <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between p-4 border-b border-secondary/30">
+                  <div className="flex items-center justify-between p-4 border-b border-secondary/30 bg-[#7d0910]/80">
                     <div className="flex items-center">
-                      <img src={logoPath} alt="Andy's Grillhouse" className="h-8" />
+                      <img src={logoPath} alt="Andy's Grillhouse" className="h-10" />
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="text-white hover:bg-white/10">
                       <X className="h-5 w-5" />
                     </Button>
                   </div>
@@ -220,10 +220,10 @@ export default function Navbar() {
                           <li key={link.href}>
                             <Link 
                               href={link.href}
-                              className={`block py-2 px-4 rounded-lg ${
+                              className={`block py-3 px-4 rounded-lg text-lg font-medium ${
                                 isActive(link.href) 
-                                  ? 'bg-primary/20 text-secondary' 
-                                  : 'text-white hover:bg-primary/10'
+                                  ? 'bg-white/20 text-white border-l-4 border-secondary' 
+                                  : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
                               }`}
                               onClick={() => setMobileMenuOpen(false)}
                             >
@@ -238,7 +238,7 @@ export default function Navbar() {
                         <li>
                           <Link 
                             href="/auth"
-                            className="block py-2 px-4 rounded-lg bg-secondary text-white font-medium"
+                            className="block py-3 px-4 rounded-lg text-lg font-medium bg-secondary text-white"
                             onClick={() => setMobileMenuOpen(false)}
                           >
                             Login

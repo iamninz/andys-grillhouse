@@ -33,7 +33,7 @@ export default function TableSelector({
       <div className="flex justify-between items-center mb-6">
         <h3 className="font-heading text-2xl font-bold">Floor Plan</h3>
         <div className="bg-white rounded-lg p-2 border">
-          <p className="text-sm font-medium text-neutral-dark">
+          <p className="text-sm font-medium">
             Showing tables for: <span className="font-bold text-primary">{selectedDate} at {formatTime(selectedTime)}</span>
           </p>
         </div>

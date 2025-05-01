@@ -140,7 +140,7 @@ export default function ReservationForm({
     <div>
       <div className="flex flex-wrap justify-between items-center mb-6">
         <h3 className="font-heading text-2xl font-bold">Reservation Details</h3>
-        <div className="flex items-center gap-2 mt-2 md:mt-0">
+        {/* <div className="flex items-center gap-2 mt-2 md:mt-0">
           <div className="bg-success/20 text-success px-3 py-1 rounded-full text-sm font-medium flex items-center">
             <span className="w-2 h-2 bg-success rounded-full mr-2"></span>
             <span>Available</span>
@@ -153,7 +153,7 @@ export default function ReservationForm({
             <span className="w-2 h-2 bg-accent rounded-full mr-2"></span>
             <span>Selected</span>
           </div>
-        </div>
+        </div> */}
       </div>
       
       <Form {...form}>
@@ -295,12 +295,12 @@ export default function ReservationForm({
             
             <div className="flex items-center gap-2">
               <div className={`bg-white border rounded p-2 ${showReserveButton ? 'flex-1' : 'w-full'}`}>
-                <p className="text-sm font-medium text-neutral-dark">
+                <p className="text-sm font-medium">
                   Selected Table: <span className="font-bold">
                     {selectedTable ? selectedTable.name : "None"}
                   </span>
                 </p>
-                <p className="text-xs text-neutral-dark italic mt-1">
+                <p className="text-xs italic mt-1">
                   Please select your preferred table from the floor plan below.
                 </p>
               </div>
@@ -335,9 +335,9 @@ export default function ReservationForm({
             )}
           />
           
-          <p className="text-xs text-center text-neutral-dark">
+          {/* <p className="text-xs text-center">
             By reserving a table, you agree to our reservation policy.
-          </p>
+          </p> */}
         </form>
       </Form>
     </div>
