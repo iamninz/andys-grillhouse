@@ -11,7 +11,7 @@ export default function Reservation() {
   const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
   
   const [selectedDate, setSelectedDate] = useState(today);
-  const [selectedTime, setSelectedTime] = useState("18:00"); // Default to 6:00 PM
+  const [selectedTime, setSelectedTime] = useState("12:00"); // Default to 12:00 PM
   const [selectedTable, setSelectedTable] = useState<TableWithStatus | null>(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [confirmedReservation, setConfirmedReservation] = useState<any>(null);
@@ -59,7 +59,7 @@ export default function Reservation() {
     
     // Reset form to defaults
     setSelectedDate(today);
-    setSelectedTime("18:00");
+    setSelectedTime("12:00");
   };
 
   return (
@@ -77,7 +77,7 @@ export default function Reservation() {
       {/* Reservation Section */}
       <section className="py-16 bg-neutral-light">
         <div className="container mx-auto px-4">
-          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto mt-12">
+          <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto">
             {/* Reservation Form - Full Width */}
             <ReservationForm 
               selectedDate={selectedDate}
