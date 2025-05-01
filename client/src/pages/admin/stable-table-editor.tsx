@@ -289,10 +289,10 @@ export default function StableTableEditor() {
                       )}
                     </TransformWrapper>
                     
-                    {/* Movement controls fixed at the top */}
+                    {/* Movement controls fixed inside the floor plan */}
                     {selectedTable && (
                       <div 
-                        className="fixed z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
+                        className="absolute z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
                       >
                         <div className="text-xs font-medium mb-1 text-center">
                           Moving: {selectedTable.name}
