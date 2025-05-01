@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import AddTableForm from "@/components/admin/add-table-form";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 
 // Stable editor with minimal state changes to avoid rendering issues
 export default function StableTableEditor() {
@@ -99,7 +100,8 @@ export default function StableTableEditor() {
             name: table.name,
             capacity: table.capacity,
             x: table.x,
-            y: table.y
+            y: table.y,
+            zone: table.zone || TABLE_ZONES[0]
           })
         });
         
@@ -224,6 +226,30 @@ export default function StableTableEditor() {
                         </SelectContent>
                       </Select>
                     </div>
+
+                    <div>
+                      <label className="block mb-2 font-medium">Zone</label>
+                      <Select 
+                        value={selectedTable.zone || TABLE_ZONES[0]} 
+                        onValueChange={(val: string) => {
+                          setTables(prev => prev.map(table => 
+                            table.id === selectedTable.id 
+                              ? { ...table, zone: val } 
+                              : table
+                          ));
+                          setHasChanges(true);
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select zone" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TABLE_ZONES.map(zone => (
+                            <SelectItem key={zone} value={zone}>{zone}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     
                     <div className="pt-2 flex justify-between">
                       <Button 
@@ -326,10 +352,44 @@ export default function StableTableEditor() {
                             contentStyle={{ width: "100%", height: "100%" }}
                           >
                             <div className="relative w-full h-full">
+                              {/* Zone Labels */}
+                              {TABLE_ZONES.map(zone => {
+                                // Find tables in this zone
+                                const tablesInZone = tables.filter(t => t.zone === zone);
+                                if (tablesInZone.length === 0) return null;
+                                
+                                // Calculate average position for the zone label
+                                const avgX = tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length;
+                                const avgY = tablesInZone.reduce((sum, t) => sum + t.y, 0) / tablesInZone.length - 30;
+                                
+                                return (
+                                  <div 
+                                    key={`zone-${zone}`}
+                                    className={cn(
+                                      "absolute px-2 py-1 rounded-md bg-white",
+                                      "text-xs font-bold shadow-sm pointer-events-none",
+                                      ZONE_COLORS[zone as keyof typeof ZONE_COLORS] || "text-gray-700"
+                                    )}
+                                    style={{
+                                      left: `${avgX}px`,
+                                      top: `${avgY}px`,
+                                      transform: 'translate(-50%, -50%)'
+                                    }}
+                                  >
+                                    {zone}
+                                  </div>
+                                );
+                              })}
+                              
                               {/* Tables */}
                               {tables.map(table => {
                                 const isSelected = table.id === selectedTableId;
                                 const shape = table.shape === 'circle' ? 'rounded-full' : 'rounded';
+                                const zone = table.zone || TABLE_ZONES[0];
+                                const zoneColor = zone === "Bar" ? "bg-amber-600" 
+                                  : zone === "Front Dining Area" ? "bg-emerald-600"
+                                  : zone === "Outside" ? "bg-sky-600"
+                                  : "bg-green-600";
                                 
                                 return (
                                   <div
@@ -339,7 +399,8 @@ export default function StableTableEditor() {
                                       "transition-all duration-200 cursor-pointer select-none",
                                       shape,
                                       isSelected ? "ring-2 ring-primary" : "",
-                                      "bg-green-600 text-white font-medium"
+                                      zoneColor,
+                                      "text-white font-medium"
                                     )}
                                     style={{
                                       left: `${table.x}px`,
