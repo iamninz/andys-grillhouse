@@ -64,7 +64,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="min-h-screen flex items-center justify-center bg-[#fff6f3]">
       <div className="grid grid-cols-1 md:grid-cols-2 w-full max-w-5xl gap-6 p-4 md:p-6">
         {/* Left side - Form */}
         <Card className="w-full">
@@ -125,7 +125,7 @@ export default function AuthPage() {
                     />
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full bg-[#7d0910] hover:bg-[#7d0910]/90"
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? (
@@ -198,7 +198,7 @@ export default function AuthPage() {
                     />
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full bg-[#7d0910] hover:bg-[#7d0910]/90"
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending ? (
@@ -222,31 +222,31 @@ export default function AuthPage() {
         </Card>
 
         {/* Right side - Hero section */}
-        <div className="hidden md:flex flex-col justify-center p-6 bg-muted rounded-lg">
-          <div className="space-y-4">
-            <h2 className="text-3xl font-bold tracking-tight text-primary">
+        <div className="hidden md:flex flex-col justify-center p-8 bg-[#7d0910] text-white rounded-lg shadow-md">
+          <div className="space-y-6">
+            <h2 className="text-3xl font-bold tracking-tight text-white">
               Andy's Grillhouse
             </h2>
-            <p className="text-muted-foreground max-w-md">
+            <p className="text-white/90 max-w-md text-lg">
               Experience the finest steaks and grilled specialties in town. Reserve your 
               table today and enjoy a perfect dining experience with friends and family.
             </p>
-            <div className="flex flex-col space-y-2">
+            <div className="flex flex-col space-y-4 mt-2">
               <div className="flex items-center">
-                <div className="w-2 h-2 bg-primary rounded-full mr-2"></div>
-                <p>Exceptional steak and grill selection</p>
+                <div className="w-2 h-2 bg-[#bc8379] rounded-full mr-3"></div>
+                <p className="text-white/90">Exceptional steak and grill selection</p>
               </div>
               <div className="flex items-center">
-                <div className="w-2 h-2 bg-primary rounded-full mr-2"></div>
-                <p>Comfortable, elegant dining atmosphere</p>
+                <div className="w-2 h-2 bg-[#bc8379] rounded-full mr-3"></div>
+                <p className="text-white/90">Comfortable, elegant dining atmosphere</p>
               </div>
               <div className="flex items-center">
-                <div className="w-2 h-2 bg-primary rounded-full mr-2"></div>
-                <p>Easy online reservation system</p>
+                <div className="w-2 h-2 bg-[#bc8379] rounded-full mr-3"></div>
+                <p className="text-white/90">Easy online reservation system</p>
               </div>
               <div className="flex items-center">
-                <div className="w-2 h-2 bg-primary rounded-full mr-2"></div>
-                <p>Professional, attentive service</p>
+                <div className="w-2 h-2 bg-[#bc8379] rounded-full mr-3"></div>
+                <p className="text-white/90">Professional, attentive service</p>
               </div>
             </div>
           </div>

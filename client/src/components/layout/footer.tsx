@@ -93,7 +93,7 @@ export default function Footer() {
           </div>
         </div>
         
-        <div className="border-t border-white/20 mt-8 pt-8 text-center text-sm text-white/70">
+        <div className="border-t border-primary/20 mt-8 pt-8 text-center text-sm text-foreground/70">
           <p>&copy; {currentYear} {RESTAURANT_INFO.name}. All Rights Reserved.</p>
         </div>
       </div>
