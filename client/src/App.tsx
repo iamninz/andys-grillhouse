@@ -3,6 +3,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/lib/protected-route";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
@@ -14,6 +16,7 @@ import TableEditor from "@/pages/admin/table-editor";
 import BasicTableEditor from "@/pages/admin/basic-table-editor";
 import ImprovedTableEditor from "@/pages/admin/improved-table-editor";
 import StableTableEditor from "@/pages/admin/stable-table-editor";
+import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 
 function Router() {

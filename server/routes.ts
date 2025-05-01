@@ -19,6 +19,9 @@ function isAdmin(req: Request, res: Response, next: NextFunction) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication
+  setupAuth(app);
+  
   // API routes
   const apiRouter = express.Router();
   
@@ -42,7 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(table);
   });
   
-  apiRouter.post("/tables", async (req: Request, res: Response) => {
+  apiRouter.post("/tables", isAdmin, async (req: Request, res: Response) => {
     try {
       const validatedData = insertTableSchema.parse(req.body);
       const newTable = await storage.createTable(validatedData);
@@ -55,7 +58,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.put("/tables/:id", async (req: Request, res: Response) => {
+  apiRouter.put("/tables/:id", isAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid table ID" });
@@ -79,7 +82,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.delete("/tables/:id", async (req: Request, res: Response) => {
+  apiRouter.delete("/tables/:id", isAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid table ID" });
@@ -160,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.put("/reservations/:id", async (req: Request, res: Response) => {
+  apiRouter.put("/reservations/:id", isAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid reservation ID" });
@@ -187,7 +190,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.delete("/reservations/:id", async (req: Request, res: Response) => {
+  apiRouter.delete("/reservations/:id", isAdmin, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid reservation ID" });
@@ -221,7 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(category);
   });
   
-  apiRouter.post("/menu/categories", async (req: Request, res: Response) => {
+  apiRouter.post("/menu/categories", isAdmin, async (req: Request, res: Response) => {
     try {
       const validatedData = insertMenuCategorySchema.parse(req.body);
       const newCategory = await storage.createMenuCategory(validatedData);
@@ -266,7 +269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(item);
   });
   
-  apiRouter.post("/menu/items", async (req: Request, res: Response) => {
+  apiRouter.post("/menu/items", isAdmin, async (req: Request, res: Response) => {
     try {
       const validatedData = insertMenuItemSchema.parse(req.body);
       
