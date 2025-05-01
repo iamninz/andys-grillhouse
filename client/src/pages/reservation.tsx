@@ -58,26 +58,44 @@ export default function Reservation() {
       <section className="py-16 bg-neutral-light">
         <div className="container mx-auto px-4">
           <div className="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 gap-10">
-              {/* Reservation Form */}
-              <ReservationForm 
-                selectedDate={selectedDate}
-                setSelectedDate={setSelectedDate}
-                selectedTime={selectedTime}
-                setSelectedTime={setSelectedTime}
-                selectedTable={selectedTable}
-                isLoading={isLoading}
-              />
-              
-              {/* Table Selection */}
-              <TableSelector 
-                tables={tables}
-                selectedTable={selectedTable}
-                onTableSelect={handleTableSelect}
-                isLoading={isLoading}
-                selectedDate={formattedDate}
-                selectedTime={selectedTime}
-              />
+            {/* Reservation Form - Full Width */}
+            <ReservationForm 
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              selectedTime={selectedTime}
+              setSelectedTime={setSelectedTime}
+              selectedTable={selectedTable}
+              isLoading={isLoading}
+              showReserveButton={false}
+            />
+            
+            {/* Divider */}
+            <div className="my-8 border-t border-gray-200"></div>
+            
+            {/* Table Selection - Full Width */}
+            <TableSelector 
+              tables={tables}
+              selectedTable={selectedTable}
+              onTableSelect={handleTableSelect}
+              isLoading={isLoading}
+              selectedDate={formattedDate}
+              selectedTime={selectedTime}
+            />
+            
+            {/* Action Buttons - Below Floor Plan */}
+            <div className="mt-8 flex justify-center">
+              <button
+                className="bg-primary hover:bg-secondary text-white font-bold py-4 px-12 rounded-full text-lg shadow-lg transition-colors duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+                disabled={isLoading || !selectedTable}
+                onClick={() => {
+                  // Find the form element and submit it
+                  document.querySelector('form')?.dispatchEvent(
+                    new Event('submit', { cancelable: true, bubbles: true })
+                  );
+                }}
+              >
+                {isLoading ? "Processing..." : "Complete Reservation"}
+              </button>
             </div>
           </div>
         </div>

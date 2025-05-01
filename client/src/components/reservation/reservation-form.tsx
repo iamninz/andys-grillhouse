@@ -33,6 +33,7 @@ interface ReservationFormProps {
   setSelectedTime: (time: string) => void;
   selectedTable: TableWithStatus | null;
   isLoading: boolean;
+  showReserveButton?: boolean;
 }
 
 export default function ReservationForm({
@@ -42,6 +43,7 @@ export default function ReservationForm({
   setSelectedTime,
   selectedTable,
   isLoading,
+  showReserveButton = true,
 }: ReservationFormProps) {
   const { toast } = useToast();
   
@@ -264,7 +266,7 @@ export default function ReservationForm({
             />
             
             <div className="flex items-center gap-2">
-              <div className="bg-white border rounded p-2 flex-1">
+              <div className={`bg-white border rounded p-2 ${showReserveButton ? 'flex-1' : 'w-full'}`}>
                 <p className="text-sm font-medium text-neutral-dark">
                   Selected Table: <span className="font-bold">
                     {selectedTable ? selectedTable.name : "None"}
@@ -275,13 +277,15 @@ export default function ReservationForm({
                 </p>
               </div>
               
-              <Button
-                type="submit"
-                className="bg-primary hover:bg-secondary text-white font-bold h-full"
-                disabled={isLoading || createReservation.isPending}
-              >
-                {createReservation.isPending ? "Processing..." : "Reserve"}
-              </Button>
+              {showReserveButton && (
+                <Button
+                  type="submit"
+                  className="bg-primary hover:bg-secondary text-white font-bold h-full"
+                  disabled={isLoading || createReservation.isPending}
+                >
+                  {createReservation.isPending ? "Processing..." : "Reserve"}
+                </Button>
+              )}
             </div>
           </div>
           
