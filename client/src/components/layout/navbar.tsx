@@ -19,7 +19,7 @@ export default function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
-    { href: "/reservation", label: "Reservations", requiresAuth: true },
+    { href: "/reservation", label: "Reservations" },
     { href: "/#about", label: "About" },
     { href: "/#contact", label: "Contact" },
     { href: "/admin", label: "Admin", requiresAdmin: true }

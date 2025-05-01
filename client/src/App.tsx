@@ -28,7 +28,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/menu" component={Menu} />
           <Route path="/auth" component={AuthPage} />
-          <ProtectedRoute path="/reservation" component={Reservation} />
+          <Route path="/reservation" component={Reservation} />
           
           {/* Admin routes with admin-only restrictions */}
           <ProtectedRoute path="/admin" component={Admin} adminOnly={true} />
