@@ -3,13 +3,13 @@ import { RESTAURANT_INFO } from "@/lib/constants";
 import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 import floorPlanImage from "@assets/image_1746075162491.png";
 import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
-import steakBackground from "@/assets/fried-beef-steak-wooden-board.jpg";
+import steakBackground from "@/assets/steak-background.jpg";
 
 export default function Hero() {
   return (
     <section className="relative h-[700px] overflow-hidden">
       {/* Background overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/50 to-black/70 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/60 to-black/70 z-10"></div>
       
       {/* Video for desktop */}
       <video
