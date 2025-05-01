@@ -210,140 +210,142 @@ export default function StableTableEditor() {
                   <Skeleton className="h-[400px] w-full rounded-lg" />
                 ) : (
                   <div className="h-[400px] bg-gray-100 border border-gray-200 rounded-lg overflow-hidden">
-                    <TransformWrapper 
-                      initialScale={1}
-                      minScale={0.5}
-                      maxScale={2.5}
-                      centerOnInit
-                      limitToBounds={false}
-                      wheel={{ step: 0.1 }}
-                    >
-                      {({ zoomIn, zoomOut, resetTransform }) => (
-                        <>
-                          {/* Zoom controls */}
-                          <div className="absolute right-3 bottom-3 bg-white p-1 rounded-md shadow-md z-10 flex flex-col gap-1">
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="h-7 w-7 p-0" 
-                              onClick={() => zoomIn(0.1)}
-                            >
-                              <ZoomIn className="h-3 w-3" />
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="h-7 w-7 p-0" 
-                              onClick={() => zoomOut(0.1)}
-                            >
-                              <ZoomOut className="h-3 w-3" />
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="h-7 w-7 p-0" 
-                              onClick={() => resetTransform()}
-                            >
-                              <Move className="h-3 w-3" />
-                            </Button>
+                    <div className="relative">
+                      {/* Movement controls in a fixed position inside the floor plan */}
+                      {selectedTable && (
+                        <div 
+                          className="absolute z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
+                        >
+                          <div className="text-xs font-medium mb-1 text-center">
+                            Moving: {selectedTable.name}
                           </div>
-                          
-                          <TransformComponent 
-                            wrapperStyle={{ width: "100%", height: "100%" }}
-                            contentStyle={{ width: "100%", height: "100%" }}
-                          >
-                            <div className="relative w-full h-full">
-                              {/* Tables */}
-                              {tables.map(table => {
-                                const isSelected = table.id === selectedTableId;
-                                const shape = table.shape === 'circle' ? 'rounded-full' : 'rounded';
-                                
-                                return (
-                                  <div
-                                    key={table.id}
-                                    className={cn(
-                                      "absolute flex items-center justify-center",
-                                      "transition-all duration-200 cursor-pointer select-none",
-                                      shape,
-                                      isSelected ? "ring-2 ring-primary" : "",
-                                      "bg-green-600 text-white font-medium"
-                                    )}
-                                    style={{
-                                      left: `${table.x}px`,
-                                      top: `${table.y}px`,
-                                      width: `${table.width || 60}px`,
-                                      height: `${table.height || 60}px`,
-                                    }}
-                                    onClick={() => handleSelectTable(table.id)}
-                                  >
-                                    {table.name}
-                                    {(table.width > 100 || table.height > 100) && 
-                                      <span className="text-xs ml-1">({table.capacity})</span>
-                                    }
-                                  </div>
-                                );
-                              })}
-                              
-                              {/* Movement controls fixed inside the floor plan */}
-                              {selectedTable && (
-                                <div 
-                                  className="absolute z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
-                                >
-                                  <div className="text-xs font-medium mb-1 text-center">
-                                    Moving: {selectedTable.name}
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-1">
-                                    <div className="col-start-2">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="w-7 h-7 p-0"
-                                        onClick={() => moveTableUp(selectedTable.id)}
-                                      >
-                                        <ArrowUp className="h-3 w-3" />
-                                      </Button>
-                                    </div>
-                                    
-                                    <div className="row-start-2 col-start-1">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="w-7 h-7 p-0"
-                                        onClick={() => moveTableLeft(selectedTable.id)}
-                                      >
-                                        <ArrowLeft className="h-3 w-3" />
-                                      </Button>
-                                    </div>
-                                    
-                                    <div className="row-start-2 col-start-3">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="w-7 h-7 p-0"
-                                        onClick={() => moveTableRight(selectedTable.id)}
-                                      >
-                                        <ArrowRight className="h-3 w-3" />
-                                      </Button>
-                                    </div>
-                                    
-                                    <div className="row-start-3 col-start-2">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        className="w-7 h-7 p-0"
-                                        onClick={() => moveTableDown(selectedTable.id)}
-                                      >
-                                        <ArrowDown className="h-3 w-3" />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
+                          <div className="grid grid-cols-3 gap-1">
+                            <div className="col-start-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                className="w-7 h-7 p-0"
+                                onClick={() => moveTableUp(selectedTable.id)}
+                              >
+                                <ArrowUp className="h-3 w-3" />
+                              </Button>
                             </div>
-                          </TransformComponent>
-                        </>
+                            
+                            <div className="row-start-2 col-start-1">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                className="w-7 h-7 p-0"
+                                onClick={() => moveTableLeft(selectedTable.id)}
+                              >
+                                <ArrowLeft className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            
+                            <div className="row-start-2 col-start-3">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                className="w-7 h-7 p-0"
+                                onClick={() => moveTableRight(selectedTable.id)}
+                              >
+                                <ArrowRight className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            
+                            <div className="row-start-3 col-start-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                className="w-7 h-7 p-0"
+                                onClick={() => moveTableDown(selectedTable.id)}
+                              >
+                                <ArrowDown className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
                       )}
-                    </TransformWrapper>
+                      
+                      <TransformWrapper 
+                        initialScale={1}
+                        minScale={0.5}
+                        maxScale={2.5}
+                        centerOnInit
+                        limitToBounds={false}
+                        wheel={{ step: 0.1 }}
+                      >
+                        {({ zoomIn, zoomOut, resetTransform }) => (
+                          <>
+                            {/* Zoom controls */}
+                            <div className="absolute right-3 bottom-3 bg-white p-1 rounded-md shadow-md z-10 flex flex-col gap-1">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-7 w-7 p-0" 
+                                onClick={() => zoomIn(0.1)}
+                              >
+                                <ZoomIn className="h-3 w-3" />
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-7 w-7 p-0" 
+                                onClick={() => zoomOut(0.1)}
+                              >
+                                <ZoomOut className="h-3 w-3" />
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-7 w-7 p-0" 
+                                onClick={() => resetTransform()}
+                              >
+                                <Move className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            
+                            <TransformComponent 
+                              wrapperStyle={{ width: "100%", height: "100%" }}
+                              contentStyle={{ width: "100%", height: "100%" }}
+                            >
+                              <div className="relative w-full h-full">
+                                {/* Tables */}
+                                {tables.map(table => {
+                                  const isSelected = table.id === selectedTableId;
+                                  const shape = table.shape === 'circle' ? 'rounded-full' : 'rounded';
+                                  
+                                  return (
+                                    <div
+                                      key={table.id}
+                                      className={cn(
+                                        "absolute flex items-center justify-center",
+                                        "transition-all duration-200 cursor-pointer select-none",
+                                        shape,
+                                        isSelected ? "ring-2 ring-primary" : "",
+                                        "bg-green-600 text-white font-medium"
+                                      )}
+                                      style={{
+                                        left: `${table.x}px`,
+                                        top: `${table.y}px`,
+                                        width: `${table.width || 60}px`,
+                                        height: `${table.height || 60}px`,
+                                      }}
+                                      onClick={() => handleSelectTable(table.id)}
+                                    >
+                                      {table.name}
+                                      {(table.width > 100 || table.height > 100) && 
+                                        <span className="text-xs ml-1">({table.capacity})</span>
+                                      }
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </TransformComponent>
+                          </>
+                        )}
+                      </TransformWrapper>
+                    </div>
                   </div>
                 )}
                 
