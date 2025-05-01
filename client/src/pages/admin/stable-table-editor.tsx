@@ -283,67 +283,67 @@ export default function StableTableEditor() {
                                   </div>
                                 );
                               })}
+                              
+                              {/* Movement controls fixed inside the floor plan */}
+                              {selectedTable && (
+                                <div 
+                                  className="absolute z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
+                                >
+                                  <div className="text-xs font-medium mb-1 text-center">
+                                    Moving: {selectedTable.name}
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    <div className="col-start-2">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="w-7 h-7 p-0"
+                                        onClick={() => moveTableUp(selectedTable.id)}
+                                      >
+                                        <ArrowUp className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="row-start-2 col-start-1">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="w-7 h-7 p-0"
+                                        onClick={() => moveTableLeft(selectedTable.id)}
+                                      >
+                                        <ArrowLeft className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="row-start-2 col-start-3">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="w-7 h-7 p-0"
+                                        onClick={() => moveTableRight(selectedTable.id)}
+                                      >
+                                        <ArrowRight className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="row-start-3 col-start-2">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        className="w-7 h-7 p-0"
+                                        onClick={() => moveTableDown(selectedTable.id)}
+                                      >
+                                        <ArrowDown className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           </TransformComponent>
                         </>
                       )}
                     </TransformWrapper>
-                    
-                    {/* Movement controls fixed inside the floor plan */}
-                    {selectedTable && (
-                      <div 
-                        className="absolute z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
-                      >
-                        <div className="text-xs font-medium mb-1 text-center">
-                          Moving: {selectedTable.name}
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <div className="col-start-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="w-7 h-7 p-0"
-                              onClick={() => moveTableUp(selectedTable.id)}
-                            >
-                              <ArrowUp className="h-3 w-3" />
-                            </Button>
-                          </div>
-                          
-                          <div className="row-start-2 col-start-1">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="w-7 h-7 p-0"
-                              onClick={() => moveTableLeft(selectedTable.id)}
-                            >
-                              <ArrowLeft className="h-3 w-3" />
-                            </Button>
-                          </div>
-                          
-                          <div className="row-start-2 col-start-3">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="w-7 h-7 p-0"
-                              onClick={() => moveTableRight(selectedTable.id)}
-                            >
-                              <ArrowRight className="h-3 w-3" />
-                            </Button>
-                          </div>
-                          
-                          <div className="row-start-3 col-start-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="w-7 h-7 p-0"
-                              onClick={() => moveTableDown(selectedTable.id)}
-                            >
-                              <ArrowDown className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
                 
