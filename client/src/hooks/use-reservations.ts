@@ -4,7 +4,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { Reservation, Table } from '@shared/schema';
 import { ReservationWithTable } from '@/lib/types';
 
-export const useReservations = (date?: string) => {
+export const useReservations = (date?: string | null) => {
   const queryClient = useQueryClient();
   const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
   

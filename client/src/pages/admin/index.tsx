@@ -22,7 +22,10 @@ export default function Admin() {
   const { logoutMutation } = useAuth();
   const [_, setLocation] = useLocation();
   
-  // Fetch reservations for the selected date
+  // Use null for all reservations or a specific date
+  const [showAllReservations, setShowAllReservations] = useState(false);
+  console.log("Selected date:", selectedDate, "Show all:", showAllReservations);
+  
   const {
     reservations,
     isLoading,
@@ -30,7 +33,7 @@ export default function Admin() {
     setSelectedReservation,
     updateReservation,
     deleteReservation
-  } = useReservations(selectedDate);
+  } = useReservations(showAllReservations ? null : selectedDate);
   
   // Handle date navigation
   const handleDateChange = (direction: 'prev' | 'next' | 'today') => {
@@ -115,21 +118,37 @@ export default function Admin() {
                   >
                     <ChevronRight className="h-5 w-5" />
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  {/* Removed duplicate Today button */}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={!showAllReservations ? "default" : "outline"}
                     size="sm"
-                    onClick={() => handleDateChange('today')}
-                    className="ml-2"
+                    onClick={() => {
+                      setShowAllReservations(false);
+                      setSelectedDate(today);
+                    }}
+                    className="mr-2"
                   >
                     Today
                   </Button>
-                </div>
-                <div className="flex items-center gap-2">
+                  <Button
+                    variant={showAllReservations ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setShowAllReservations(true)}
+                    className="mr-2"
+                  >
+                    All Reservations
+                  </Button>
                   <Input
                     type="date"
                     value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedDate(e.target.value);
+                      setShowAllReservations(false);
+                    }}
                     className="w-auto"
+                    disabled={showAllReservations}
                   />
                 </div>
               </div>

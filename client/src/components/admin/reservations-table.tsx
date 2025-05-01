@@ -125,7 +125,7 @@ export default function ReservationsTable({
               <td className="py-3 px-4">{reservation.guests}</td>
               <td className="py-3 px-4">{reservation.tableName || `Table ${reservation.tableId}`}</td>
               <td className="py-3 px-4">
-                <span className={`px-2 py-1 ${StatusColors[reservation.status]} rounded-full text-xs`}>
+                <span className={`px-2 py-1 ${StatusColors[reservation.status as keyof typeof StatusColors]} rounded-full text-xs`}>
                   {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}
                 </span>
               </td>
