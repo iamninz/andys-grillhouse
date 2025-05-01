@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, UserCircle } from "lucide-react";
+import { Menu, X, LogOut, UserCircle, Phone } from "lucide-react";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
-import logoPath from "@/assets/logo.png";
+import logoPath from "@/assets/new-logo.png";
 
 export default function Navbar() {
   const [location] = useLocation();
@@ -31,28 +31,23 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-neutral-dark shadow-md py-3">
+    <nav className="bg-transparent py-3 fixed w-full z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <img src={logoPath} alt="Andy's Grillhouse" className="h-12" />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-8">
-            <ul className="flex space-x-8">
+          {/* Menu Links (Left) */}
+          <div className="hidden lg:flex items-center">
+            <ul className="flex space-x-6">
               {navLinks.map((link) => {
                 // Skip admin links if user is not admin
                 if (link.requiresAdmin && (!user || !user.isAdmin)) return null;
-                // Skip auth-required links if user is not logged in
-                if (link.requiresAuth && !user) return null;
+                // Skip reservation link as we'll show it on the right
+                if (link.href === "/reservation") return null;
                 
                 return (
                   <li key={link.href}>
                     <Link 
                       href={link.href} 
-                      className={`nav-link ${isActive(link.href) ? 'text-primary' : 'text-white hover:text-secondary'}`}
+                      className={`nav-link font-medium ${isActive(link.href) ? 'text-primary' : 'text-white hover:text-secondary'}`}
                     >
                       {link.label}
                     </Link>
@@ -60,41 +55,62 @@ export default function Navbar() {
                 );
               })}
             </ul>
-            
-            <div className="flex items-center space-x-4">
-              {user ? (
-                <>
-                  <div className="text-white px-3 py-1">
-                    <span className="text-secondary mr-2">
-                      <UserCircle className="inline-block mr-1 h-4 w-4" />
-                      {user.username}
-                    </span>
-                    {user.isAdmin && (
-                      <span className="bg-primary/80 text-white text-xs px-2 py-0.5 rounded-full ml-1">
-                        Admin
-                      </span>
-                    )}
-                  </div>
-                  
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => logoutMutation.mutate()}
-                    disabled={logoutMutation.isPending}
-                    className="border-primary/50 text-white hover:bg-primary/20"
-                  >
-                    <LogOut className="h-4 w-4 mr-1" />
-                    Logout
-                  </Button>
-                </>
-              ) : (
-                <Link href="/auth">
-                  <Button variant="secondary" size="sm">
-                    Login / Register
-                  </Button>
-                </Link>
-              )}
+          </div>
+          
+          {/* Logo (Center) */}
+          <div className="flex justify-center">
+            <Link href="/" className="flex items-center">
+              <img src={logoPath} alt="Andy's Grillhouse" className="h-16" />
+            </Link>
+          </div>
+          
+          {/* Actions (Right) */}
+          <div className="hidden lg:flex items-center space-x-4">
+            {/* Phone Number */}
+            <div className="text-white flex items-center">
+              <Phone className="h-4 w-4 mr-1 text-secondary" />
+              <span className="text-white text-sm">{RESTAURANT_INFO.phone}</span>
             </div>
+            
+            {/* Reserve Button */}
+            <Link href="/reservation">
+              <Button variant="default" size="sm" className="font-medium bg-primary hover:bg-primary/90 text-white">
+                Reserve Your Seat
+              </Button>
+            </Link>
+            
+            {/* Admin Link/User Menu */}
+            {user && user.isAdmin && (
+              <Link href="/admin">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="border-primary/50 text-white hover:bg-primary/20"
+                >
+                  Admin Dashboard
+                </Button>
+              </Link>
+            )}
+            
+            {/* Login/Logout Button */}
+            {user ? (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                className="border-primary/50 text-white hover:bg-primary/20"
+              >
+                <LogOut className="h-4 w-4 mr-1" />
+                Logout
+              </Button>
+            ) : (
+              <Link href="/auth">
+                <Button variant="ghost" size="sm" className="text-white">
+                  Login
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -117,6 +133,18 @@ export default function Navbar() {
                   </div>
                   
                   <nav className="flex-1 p-4">
+                    {/* Reserve button */}
+                    <div className="mb-6">
+                      <Link 
+                        href="/reservation" 
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        <Button variant="default" className="w-full font-medium bg-primary hover:bg-primary/90 text-white">
+                          Reserve Your Seat
+                        </Button>
+                      </Link>
+                    </div>
+                    
                     {/* User info if logged in */}
                     {user && (
                       <div className="mb-6 p-3 bg-primary/10 rounded-lg">
@@ -129,6 +157,21 @@ export default function Navbar() {
                             </span>
                           )}
                         </div>
+                        {user.isAdmin && (
+                          <Link 
+                            href="/admin" 
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block mb-2"
+                          >
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="w-full border-primary/50 text-white hover:bg-primary/20"
+                            >
+                              Admin Dashboard
+                            </Button>
+                          </Link>
+                        )}
                         <Button 
                           variant="outline" 
                           size="sm"
@@ -149,8 +192,8 @@ export default function Navbar() {
                       {navLinks.map((link) => {
                         // Skip admin links if user is not admin
                         if (link.requiresAdmin && (!user || !user.isAdmin)) return null;
-                        // Skip auth-required links if user is not logged in
-                        if (link.requiresAuth && !user) return null;
+                        // Skip reservation link as we show it at the top
+                        if (link.href === "/reservation") return null;
                         
                         return (
                           <li key={link.href}>
@@ -177,7 +220,7 @@ export default function Navbar() {
                             className="block py-2 px-4 rounded-lg bg-secondary text-white font-medium"
                             onClick={() => setMobileMenuOpen(false)}
                           >
-                            Login / Register
+                            Login
                           </Link>
                         </li>
                       )}
@@ -185,9 +228,9 @@ export default function Navbar() {
                   </nav>
                   
                   <div className="p-4 border-t border-secondary/30">
-                    <div className="text-sm text-secondary">
-                      <p className="mb-1">{RESTAURANT_INFO.phone}</p>
-                      <p>{RESTAURANT_INFO.email}</p>
+                    <div className="text-sm flex items-center justify-center text-white">
+                      <Phone className="h-4 w-4 mr-2 text-secondary" />
+                      <span>{RESTAURANT_INFO.phone}</span>
                     </div>
                   </div>
                 </div>
