@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { TableWithStatus } from "@/lib/types";
-import { TABLE_SIZES } from "@/lib/constants";
+import { TABLE_SIZES, TABLE_ZONES } from "@/lib/constants";
 
 import {
   Card,
@@ -39,6 +39,7 @@ const tableFormSchema = z.object({
   name: z.string().min(1, "Table name is required"),
   capacity: z.number().min(1, "Capacity must be at least 1"),
   shape: z.enum(["circle", "rectangle"]),
+  zone: z.string().default(TABLE_ZONES[0]),
 });
 
 type TableFormValues = z.infer<typeof tableFormSchema>;
@@ -76,6 +77,7 @@ export default function TableEditorControls({
       name: "",
       capacity: 2,
       shape: "circle",
+      zone: TABLE_ZONES[0],
     },
   });
   
@@ -86,6 +88,7 @@ export default function TableEditorControls({
       name: selectedTable?.name || "",
       capacity: selectedTable?.capacity || 2,
       shape: selectedTable?.shape as "circle" | "rectangle" || "circle",
+      zone: selectedTable?.zone || TABLE_ZONES[0],
     },
   });
   
@@ -95,12 +98,13 @@ export default function TableEditorControls({
       name: selectedTable.name,
       capacity: selectedTable.capacity,
       shape: selectedTable.shape as "circle" | "rectangle",
+      zone: selectedTable.zone || TABLE_ZONES[0],
     });
   }
   
   // Handle adding a new table
   const onSubmit = async (values: TableFormValues) => {
-    const { name, capacity, shape } = values;
+    const { name, capacity, shape, zone } = values;
     
     // Get dimensions based on capacity and shape
     const tableSizeKey = Math.min(6, Math.max(2, capacity)) as keyof typeof TABLE_SIZES;
@@ -112,6 +116,7 @@ export default function TableEditorControls({
       shape,
       width: dimensions.width,
       height: dimensions.height,
+      zone,
     });
     
     form.reset();
@@ -122,7 +127,7 @@ export default function TableEditorControls({
     if (!selectedTable) return;
     
     try {
-      const { name, capacity, shape } = values;
+      const { name, capacity, shape, zone } = values;
       
       // Get dimensions based on capacity and shape
       const tableSizeKey = Math.min(6, Math.max(2, capacity)) as keyof typeof TABLE_SIZES;
@@ -136,6 +141,7 @@ export default function TableEditorControls({
           shape,
           width: dimensions.width,
           height: dimensions.height,
+          zone,
         }
       });
       

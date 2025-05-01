@@ -71,6 +71,7 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
           y: 100,
           width,
           height,
+          zone,
           isActive: true
         })
       });
@@ -88,6 +89,7 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
       setTableName("");
       setCapacity("2");
       setShape("rectangle-short");
+      setZone(TABLE_ZONES[0]);
       
       // Notify parent
       onTableAdded();
@@ -155,6 +157,22 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
               </SelectContent>
             </Select>
           </div>
+        </div>
+        
+        <div>
+          <label className="block mb-2 font-medium">Zone</label>
+          <Select value={zone} onValueChange={setZone}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select zone" />
+            </SelectTrigger>
+            <SelectContent>
+              {TABLE_ZONES.map((z) => (
+                <SelectItem key={z} value={z}>
+                  {z}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         
         <Button 
