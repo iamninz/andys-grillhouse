@@ -100,23 +100,23 @@ export default function ReservationsTable({
   
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full bg-white rounded-lg overflow-hidden">
+      <table className="min-w-full bg-white rounded-lg overflow-hidden border border-gray-200 shadow-sm">
         <thead className="bg-primary text-white">
           <tr>
-            <th className="py-3 px-4 text-left">Time</th>
-            <th className="py-3 px-4 text-left">Name</th>
-            <th className="py-3 px-4 text-left">Guests</th>
-            <th className="py-3 px-4 text-left">Table</th>
-            <th className="py-3 px-4 text-left">Status</th>
-            <th className="py-3 px-4 text-left">Actions</th>
+            <th className="py-3 px-4 text-left font-medium">Time</th>
+            <th className="py-3 px-4 text-left font-medium">Name</th>
+            <th className="py-3 px-4 text-left font-medium">Guests</th>
+            <th className="py-3 px-4 text-left font-medium">Table</th>
+            <th className="py-3 px-4 text-left font-medium">Status</th>
+            <th className="py-3 px-4 text-left font-medium">Actions</th>
           </tr>
         </thead>
         <tbody>
           {sortedReservations.map((reservation) => (
             <tr 
               key={reservation.id} 
-              className={`border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors ${
-                selectedReservation?.id === reservation.id ? 'bg-accent/10' : ''
+              className={`border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors text-gray-900 ${
+                selectedReservation?.id === reservation.id ? 'bg-[#f3eed9]/50' : ''
               }`}
               onClick={() => handleSelectReservation(reservation)}
             >

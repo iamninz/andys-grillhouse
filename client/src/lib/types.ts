@@ -39,13 +39,13 @@ export interface ReservationWithTable extends Reservation {
   tableName?: string;
 }
 
-// Status badge colors
+// Status badge colors with improved contrast
 export const StatusColors = {
-  pending: "bg-blue-100 text-blue-800",
-  confirmed: "bg-yellow-100 text-yellow-800",
-  seated: "bg-green-100 text-green-800",
-  completed: "bg-gray-100 text-gray-800",
-  cancelled: "bg-red-100 text-red-800"
+  pending: "bg-blue-100 text-blue-900 border border-blue-200",
+  confirmed: "bg-yellow-100 text-amber-900 border border-yellow-200",
+  seated: "bg-green-100 text-green-900 border border-green-200",
+  completed: "bg-gray-100 text-gray-900 border border-gray-200",
+  cancelled: "bg-red-100 text-red-900 border border-red-200"
 };
 
 // Define Menu Item with formatted price

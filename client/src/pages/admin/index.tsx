@@ -107,8 +107,8 @@ export default function Admin() {
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </Button>
-                  <span className="font-heading font-bold px-4">
-                    {formatDisplayDate(selectedDate)}
+                  <span className="font-heading font-bold px-4 text-[#7d0910]">
+                    {showAllReservations ? "All Dates" : formatDisplayDate(selectedDate)}
                   </span>
                   <Button 
                     variant="ghost" 
