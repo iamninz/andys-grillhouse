@@ -1,4 +1,3 @@
-import { Link } from "wouter";
 import Hero from "@/components/sections/hero";
 import Features from "@/components/sections/features";
 import About from "@/components/sections/about";
@@ -95,9 +94,14 @@ export default function Home() {
           </div>
           
           <div className="text-center mt-12">
-            <Link href="/menu" className="inline-block bg-secondary hover:bg-primary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
+            <a 
+              href="/src/assets/AGH Menu.pdf" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="inline-block bg-secondary hover:bg-primary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg"
+            >
               View Full Menu
-            </Link>
+            </a>
           </div>
         </div>
       </section>
