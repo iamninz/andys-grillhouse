@@ -3,11 +3,12 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, Save, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Move } from "lucide-react";
 import { TableWithStatus } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import AddTableForm from "@/components/admin/add-table-form";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
 // Stable editor with minimal state changes to avoid rendering issues
 export default function StableTableEditor() {
@@ -242,42 +243,85 @@ export default function StableTableEditor() {
                 {isLoading ? (
                   <Skeleton className="h-[400px] w-full rounded-lg" />
                 ) : (
-                  <div className="relative h-[400px] bg-gray-100 border border-gray-200 rounded-lg overflow-hidden">
-                    {/* Floor decorations */}
-                    <div className="absolute top-4 left-8 w-32 h-16 bg-gray-200 rounded-md flex items-center justify-center">
-                      <span className="text-xs font-mono">BAR AREA</span>
-                    </div>
-                    
-                    {/* Tables */}
-                    {tables.map(table => {
-                      const isSelected = table.id === selectedTableId;
-                      const shape = table.shape === 'circle' ? 'rounded-full' : 'rounded';
-                      
-                      return (
-                        <div
-                          key={table.id}
-                          className={cn(
-                            "absolute flex items-center justify-center",
-                            "transition-all duration-200 cursor-pointer select-none",
-                            shape,
-                            isSelected ? "ring-2 ring-primary" : "",
-                            "bg-green-600 text-white font-medium"
-                          )}
-                          style={{
-                            left: `${table.x}px`,
-                            top: `${table.y}px`,
-                            width: `${table.width || 60}px`,
-                            height: `${table.height || 60}px`,
-                          }}
-                          onClick={() => handleSelectTable(table.id)}
-                        >
-                          {table.name}
-                          {(table.width > 100 || table.height > 100) && 
-                            <span className="text-xs ml-1">({table.capacity})</span>
-                          }
-                        </div>
-                      );
-                    })}
+                  <div className="h-[400px] bg-gray-100 border border-gray-200 rounded-lg overflow-hidden">
+                    <TransformWrapper 
+                      initialScale={1}
+                      minScale={0.5}
+                      maxScale={2.5}
+                      centerOnInit
+                      limitToBounds={false}
+                      wheel={{ step: 0.1 }}
+                    >
+                      {({ zoomIn, zoomOut, resetTransform }) => (
+                        <>
+                          {/* Zoom controls */}
+                          <div className="absolute left-4 top-4 bg-white p-2 rounded-md shadow-md z-10 flex flex-col gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-8 w-8 p-0" 
+                              onClick={() => zoomIn(0.1)}
+                            >
+                              <ZoomIn className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-8 w-8 p-0" 
+                              onClick={() => zoomOut(0.1)}
+                            >
+                              <ZoomOut className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="h-8 w-8 p-0" 
+                              onClick={() => resetTransform()}
+                            >
+                              <Move className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          
+                          <TransformComponent 
+                            wrapperStyle={{ width: "100%", height: "100%" }}
+                            contentStyle={{ width: "100%", height: "100%" }}
+                          >
+                            <div className="relative w-full h-full">
+                              {/* Tables */}
+                              {tables.map(table => {
+                                const isSelected = table.id === selectedTableId;
+                                const shape = table.shape === 'circle' ? 'rounded-full' : 'rounded';
+                                
+                                return (
+                                  <div
+                                    key={table.id}
+                                    className={cn(
+                                      "absolute flex items-center justify-center",
+                                      "transition-all duration-200 cursor-pointer select-none",
+                                      shape,
+                                      isSelected ? "ring-2 ring-primary" : "",
+                                      "bg-green-600 text-white font-medium"
+                                    )}
+                                    style={{
+                                      left: `${table.x}px`,
+                                      top: `${table.y}px`,
+                                      width: `${table.width || 60}px`,
+                                      height: `${table.height || 60}px`,
+                                    }}
+                                    onClick={() => handleSelectTable(table.id)}
+                                  >
+                                    {table.name}
+                                    {(table.width > 100 || table.height > 100) && 
+                                      <span className="text-xs ml-1">({table.capacity})</span>
+                                    }
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </TransformComponent>
+                        </>
+                      )}
+                    </TransformWrapper>
                     
                     {/* Movement controls directly on the floor plan */}
                     {selectedTable && (

@@ -1,5 +1,8 @@
 import { TableWithStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { ZoomIn, ZoomOut, Move } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FloorPlanProps {
   tables: TableWithStatus[];
@@ -19,11 +22,6 @@ export default function FloorPlan({
         <div className="w-2 h-2 bg-primary rounded-full"></div>
         <div className="w-2 h-2 bg-primary rounded-full"></div>
         <div className="w-2 h-2 bg-primary rounded-full"></div>
-      </div>
-      
-      {/* Bar area */}
-      <div className="absolute top-12 right-8 w-24 h-12 bg-primary/30 rounded-sm flex items-center justify-center">
-        <span className="text-xs text-primary font-bold">BAR</span>
       </div>
       
       {/* Tables */}
