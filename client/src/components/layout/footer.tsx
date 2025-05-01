@@ -39,20 +39,20 @@ export default function Footer() {
           
           {/* Quick Links */}
           <div>
-            <h3 className="font-heading text-xl font-bold mb-6">Quick Links</h3>
+            <h3 className="font-heading text-xl font-bold mb-6 text-primary">Quick Links</h3>
             <ul className="space-y-3">
-              <li><Link href="/" className="hover:text-accent transition duration-300">Home</Link></li>
-              <li><Link href="/menu" className="hover:text-accent transition duration-300">Menu</Link></li>
-              <li><Link href="/#about" className="hover:text-accent transition duration-300">About Us</Link></li>
-              <li><Link href="/reservation" className="hover:text-accent transition duration-300">Reservations</Link></li>
-              <li><Link href="/#contact" className="hover:text-accent transition duration-300">Contact</Link></li>
-              <li><Link href="/admin" className="hover:text-accent transition duration-300">Admin</Link></li>
+              <li><Link href="/" className="text-foreground hover:text-primary transition duration-300">Home</Link></li>
+              <li><Link href="/menu" className="text-foreground hover:text-primary transition duration-300">Menu</Link></li>
+              <li><Link href="/#about" className="text-foreground hover:text-primary transition duration-300">About Us</Link></li>
+              <li><Link href="/reservation" className="text-foreground hover:text-primary transition duration-300">Reservations</Link></li>
+              <li><Link href="/#contact" className="text-foreground hover:text-primary transition duration-300">Contact</Link></li>
+              <li><Link href="/admin" className="text-foreground hover:text-primary transition duration-300">Admin</Link></li>
             </ul>
           </div>
           
           {/* Contact Information */}
           <div>
-            <h3 className="font-heading text-xl font-bold mb-6">Contact Us</h3>
+            <h3 className="font-heading text-xl font-bold mb-6 text-primary">Contact Us</h3>
             <div className="space-y-4">
               <p className="flex items-start">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">

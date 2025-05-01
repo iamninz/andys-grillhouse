@@ -11,8 +11,8 @@ export default function Home() {
       <Features />
       
       {/* Popular Menu Items */}
-      <section id="popular-menu" className="py-16 bg-neutral-light">
-        <div className="container mx-auto px-4">
+      <section id="popular-menu" className="py-16 bg-[#f3eed9]">
+        <div className="container mx-auto px-4 max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="font-heading text-4xl font-bold mb-4">Our Popular Dishes</h2>
             <p className="text-xl text-neutral-dark max-w-2xl mx-auto">
@@ -95,10 +95,8 @@ export default function Home() {
           </div>
           
           <div className="text-center mt-12">
-            <Link href="/menu">
-              <a className="inline-block bg-secondary hover:bg-primary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
-                View Full Menu
-              </a>
+            <Link href="/menu" className="inline-block bg-secondary hover:bg-primary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg">
+              View Full Menu
             </Link>
           </div>
         </div>

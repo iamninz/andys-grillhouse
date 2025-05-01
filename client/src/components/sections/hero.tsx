@@ -19,11 +19,11 @@ export default function Hero() {
       </video>
       
       {/* Content overlay */}
-      <div className="relative z-20 container mx-auto px-4 h-full flex flex-col justify-center items-center text-center">
+      <div className="relative z-20 container mx-auto px-4 h-full flex flex-col justify-center items-center text-center max-w-6xl">
         <h1 className="font-brand text-6xl md:text-7xl mb-4 text-white drop-shadow-lg">
           {RESTAURANT_INFO.name}
         </h1>
-        <p className="font-heading text-xl md:text-2xl mb-8 text-neutral-light max-w-2xl drop-shadow-md">
+        <p className="font-heading text-xl md:text-2xl mb-8 text-white max-w-2xl drop-shadow-md">
           {RESTAURANT_INFO.tagline}
         </p>
         <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
