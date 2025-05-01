@@ -2,18 +2,47 @@ import { Link } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 import floorPlanImage from "@assets/image_1746075162491.png";
+import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
 
 export default function Hero() {
   return (
     <section className="relative h-[700px] overflow-hidden">
-      {/* Floor plan background with overlay */}
+      {/* Background overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/40 to-black/60 z-10"></div>
       
-      {/* Fixed background image with floor plan */}
+      {/* Video for desktop */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover hidden md:block"
+        poster={floorPlanImage}
+      >
+        <source src={videoBackground} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      
+      {/* Desktop fallback - floor plan background */}
       <img 
         src={floorPlanImage}
         alt="Restaurant floor plan"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-cover hidden md:hidden"
+        style={{ display: 'none' }}
+        onError={(e) => {
+          const videoEl = e.currentTarget.previousElementSibling as HTMLVideoElement;
+          if (videoEl && videoEl.tagName === 'VIDEO') {
+            videoEl.style.display = 'none';
+            e.currentTarget.style.display = 'block';
+          }
+        }}
+      />
+      
+      {/* Mobile background - steak image */}
+      <img 
+        src="/assets/mobile-hero-bg.jpg"
+        alt="Steak background"
+        className="absolute inset-0 w-full h-full object-cover block md:hidden"
       />
       
       {/* Content overlay */}
