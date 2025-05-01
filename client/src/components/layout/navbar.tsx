@@ -56,7 +56,7 @@ export default function Navbar() {
   return (
     <nav className={`${isHomePage && !scrolled ? 'bg-transparent backdrop-blur-sm bg-black/10' : 'bg-[#7d0910]'} py-3 fixed w-full z-50 transition-all duration-300`}>
       <div className="container mx-auto px-4 max-w-6xl">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between h-16">
           {/* Menu Links (Left) */}
           <div className="hidden lg:flex items-center">
             <ul className="flex space-x-6">
@@ -81,12 +81,12 @@ export default function Navbar() {
           </div>
           
           {/* Logo (Center) */}
-          <div className="flex-1 flex justify-center items-center lg:flex-grow">
+          <div className="absolute left-1/2 transform -translate-x-1/2 lg:static lg:left-auto lg:transform-none lg:flex-1 lg:flex lg:justify-center lg:items-center">
             <Link href="/" className="flex items-center">
               <img 
                 src={logoPath} 
                 alt="Andy's Grillhouse" 
-                className={`transition-all duration-300 ${scrolled ? 'h-10 md:h-12' : 'h-16 md:h-20'}`} 
+                className={`transition-all duration-300 ${scrolled ? 'h-10 md:h-12' : 'h-14 md:h-20'}`} 
               />
             </Link>
           </div>
@@ -139,7 +139,7 @@ export default function Navbar() {
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 relative z-50 flex items-center justify-center">
-                  <Menu className="h-6 w-6" />
+                  {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="bg-[#7d0910] text-white p-0 border-l border-secondary/30">
@@ -148,9 +148,6 @@ export default function Navbar() {
                     <div className="flex items-center">
                       <img src={logoPath} alt="Andy's Grillhouse" className="h-10" />
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} className="text-white hover:bg-white/10">
-                      <X className="h-5 w-5" />
-                    </Button>
                   </div>
                   
                   <nav className="flex-1 p-4">

@@ -20,13 +20,11 @@ export default function Hero() {
       </video>
       
       {/* Static image background for mobile */}
-      <div 
-        className="absolute inset-0 w-full h-full md:hidden bg-cover bg-center bg-no-repeat"
-        style={{ 
-          backgroundImage: 'url("/assets/mobile-hero-bg.jpg")',
-          backgroundPosition: 'center center',
-        }}
-      ></div>
+      <img 
+        src="/assets/mobile-hero-bg.jpg"
+        alt="Grilling background"
+        className="absolute inset-0 w-full h-full object-cover md:hidden"
+      />
       
       {/* Content overlay */}
       <div className="relative z-20 container mx-auto px-4 h-full flex flex-col justify-center items-center text-center max-w-6xl">
