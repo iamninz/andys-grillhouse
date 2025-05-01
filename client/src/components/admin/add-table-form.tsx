@@ -52,6 +52,9 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
       } else if (shape === 'rectangle-long') {
         width = 120;
         height = 50;
+      } else if (shape === 'rectangle-long-vertical') {
+        width = 50;
+        height = 120;
       }
       
       const response = await fetch('/api/tables', {
@@ -149,7 +152,10 @@ export default function AddTableForm({ onTableAdded }: AddTableFormProps) {
                       ▭ Rectangle (Short)
                     </SelectItem>
                     <SelectItem value="rectangle-long">
-                      ▭▭ Rectangle (Long)
+                      ▭▭ Rectangle (Long Horizontal)
+                    </SelectItem>
+                    <SelectItem value="rectangle-long-vertical">
+                      ▯ Rectangle (Long Vertical)
                     </SelectItem>
                   </SelectContent>
                 </Select>

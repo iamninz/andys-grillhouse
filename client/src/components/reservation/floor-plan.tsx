@@ -64,7 +64,9 @@ export default function FloorPlan({
           >
             <div className="text-white text-center">
               <span className="font-bold">{table.name}</span>
-              {table.width > 100 && <div className="text-xs mt-1">({table.capacity} seats)</div>}
+              {(table.width > 100 || table.height > 100) && 
+                <div className="text-xs mt-1">({table.capacity} seats)</div>
+              }
             </div>
           </div>
         );
