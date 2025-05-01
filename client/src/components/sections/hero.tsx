@@ -3,6 +3,7 @@ import { RESTAURANT_INFO } from "@/lib/constants";
 import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 import floorPlanImage from "@assets/image_1746075162491.png";
 import videoBackground from "@/assets/0_Steak_Grilling_3840x2020.mp4";
+import steakBackground from "@/assets/fried-beef-steak-wooden-board.jpg";
 
 export default function Hero() {
   return (
@@ -23,11 +24,11 @@ export default function Hero() {
         Your browser does not support the video tag.
       </video>
       
-      {/* Desktop fallback - floor plan background */}
+      {/* Desktop fallback - steak image if video fails */}
       <img 
-        src={floorPlanImage}
-        alt="Restaurant floor plan"
-        className="absolute inset-0 w-full h-full object-cover hidden md:hidden"
+        src={steakBackground}
+        alt="Steak background"
+        className="absolute inset-0 w-full h-full object-cover hidden"
         style={{ display: 'none' }}
         onError={(e) => {
           const videoEl = e.currentTarget.previousElementSibling as HTMLVideoElement;
@@ -40,7 +41,7 @@ export default function Hero() {
       
       {/* Mobile background - steak image */}
       <img 
-        src="/assets/steak-background.jpg"
+        src={steakBackground}
         alt="Steak background"
         className="absolute inset-0 w-full h-full object-cover block md:hidden"
       />
