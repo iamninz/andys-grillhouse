@@ -122,8 +122,11 @@ export default function ClickableFloorPlan({
           if (tablesInZone.length === 0) return null;
           
           // Calculate average position for the zone label
-          const avgX = tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length;
-          const avgY = tablesInZone.reduce((sum, t) => sum + t.y, 0) / tablesInZone.length - 30;
+          // Adjusting position for specific zones to avoid overlapping tables
+          const avgX = zone === "Front Dining Area" 
+            ? tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length - 110 // Move label to the left of the Front Dining Area
+            : tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length;
+          const avgY = tablesInZone.reduce((sum, t) => sum + t.y, 0) / tablesInZone.length - 40; // Increase vertical offset for all labels
           
           // Get the zone color class
           const colorClass = ZONE_COLORS[zone as keyof typeof ZONE_COLORS] || "text-gray-700";
@@ -154,7 +157,7 @@ export default function ClickableFloorPlan({
           let bgColor;
           
           if (selectedTable?.id === table.id) {
-            bgColor = "#FF9800"; // Accent orange
+            bgColor = "#9333EA"; // Purple (distinct from all zone colors)
           } else {
             // Use zone-based colors when available
             bgColor = zone === "Bar" ? "#D97706" // amber-600 
@@ -179,7 +182,7 @@ export default function ClickableFloorPlan({
                 shapeClass,
                 "flex items-center justify-center absolute",
                 "transition-all select-none",
-                selectedTable?.id === table.id && "ring-2 ring-amber-500"
+                selectedTable?.id === table.id && "ring-2 ring-purple-600"
               )}
               style={{
                 top: `${table.y}px`,
