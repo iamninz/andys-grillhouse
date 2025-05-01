@@ -289,17 +289,12 @@ export default function StableTableEditor() {
                       )}
                     </TransformWrapper>
                     
-                    {/* Movement controls overlay on selected table */}
+                    {/* Movement controls fixed at the top */}
                     {selectedTable && (
                       <div 
-                        className="absolute bg-white p-2 rounded-md border shadow-md"
-                        style={{ 
-                          zIndex: 100,
-                          left: `${selectedTable.x + selectedTable.width + 5}px`,
-                          top: `${selectedTable.y - 10}px`
-                        }}
+                        className="fixed z-50 bg-white p-2 rounded-md border shadow-md top-4 right-4"
                       >
-                        <div className="text-xs font-medium mb-1">
+                        <div className="text-xs font-medium mb-1 text-center">
                           Moving: {selectedTable.name}
                         </div>
                         <div className="grid grid-cols-3 gap-1">
