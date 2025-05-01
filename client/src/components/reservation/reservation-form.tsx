@@ -96,7 +96,8 @@ export default function ReservationForm({
           time: form.getValues("time"),
           guests: form.getValues("guests"),
           specialRequests: form.getValues("specialRequests"),
-          tableName: selectedTable?.name || "Unknown"
+          tableName: selectedTable?.name || "Unknown",
+          tableZone: selectedTable?.zone
         };
         
         onReservationSuccess(reservationData);

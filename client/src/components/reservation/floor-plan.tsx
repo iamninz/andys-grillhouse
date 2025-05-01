@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { ZoomIn, ZoomOut, Move } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 
 interface FloorPlanProps {
   tables: TableWithStatus[];
@@ -80,8 +81,43 @@ export default function FloorPlan({
                   <div className="w-2 h-2 bg-primary rounded-full"></div>
                 </div>
                 
+                {/* Zone Labels */}
+                {TABLE_ZONES.map(zone => {
+                  // Find tables in this zone
+                  const tablesInZone = tables.filter(t => t.zone === zone);
+                  if (tablesInZone.length === 0) return null;
+                  
+                  // Calculate average position for the zone label
+                  const avgX = tablesInZone.reduce((sum, t) => sum + t.x, 0) / tablesInZone.length;
+                  const avgY = tablesInZone.reduce((sum, t) => sum + t.y, 0) / tablesInZone.length - 30;
+                  
+                  // Get the zone color class
+                  const colorClass = ZONE_COLORS[zone as keyof typeof ZONE_COLORS] || "text-gray-700";
+                  
+                  return (
+                    <div 
+                      key={`zone-${zone}`}
+                      className={cn(
+                        "absolute px-3 py-1 rounded-md bg-white",
+                        "text-xs font-bold shadow-md pointer-events-none border",
+                        colorClass
+                      )}
+                      style={{
+                        left: `${avgX}px`,
+                        top: `${avgY}px`,
+                        transform: 'translate(-50%, -50%)'
+                      }}
+                    >
+                      {zone}
+                    </div>
+                  );
+                })}
+                
                 {/* Tables */}
                 {tables.map((table) => {
+                  // Determine zone-based color
+                  const zone = table.zone || TABLE_ZONES[0];
+                  
                   // Determine status color
                   let bgColor;
                   if (selectedTable?.id === table.id) {
@@ -89,7 +125,11 @@ export default function FloorPlan({
                   } else if (table.status === "reserved") {
                     bgColor = "#F44336"; // Alert red
                   } else {
-                    bgColor = "#4CAF50"; // Success green
+                    // Use zone-based colors when available
+                    bgColor = zone === "Bar" ? "#D97706" // amber-600 
+                      : zone === "Front Dining Area" ? "#059669" // emerald-600
+                      : zone === "Outside" ? "#0284C7" // sky-600
+                      : "#4CAF50"; // Default green
                   }
                   
                   // Determine shape class

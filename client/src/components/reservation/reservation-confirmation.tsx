@@ -12,6 +12,7 @@ interface ReservationConfirmationProps {
     time: string;
     guests: number;
     tableName: string;
+    tableZone?: string;
     specialRequests?: string | null;
     emailSent: boolean;
   };
@@ -97,6 +98,12 @@ export default function ReservationConfirmation({
               <span className="text-gray-700 font-medium">Table:</span>
               <span className="font-bold text-gray-900">{reservation.tableName}</span>
             </div>
+            {reservation.tableZone && (
+              <div className="flex justify-between items-center">
+                <span className="text-gray-700 font-medium">Zone:</span>
+                <span className="font-bold text-gray-900">{reservation.tableZone}</span>
+              </div>
+            )}
             {reservation.specialRequests && (
               <div className="block pt-3 mt-2 border-t border-[#bc8379]/30">
                 <span className="text-gray-700 font-medium block mb-1">Special Requests:</span>

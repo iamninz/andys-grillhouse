@@ -50,6 +50,26 @@ export default function TableSelector({
         />
       )}
       
+      {/* Zone Legend */}
+      <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
+        <div className="flex items-center">
+          <div className="w-4 h-4 rounded-full bg-amber-600 mr-2"></div>
+          <span className="text-sm text-amber-800 font-medium">Bar Area</span>
+        </div>
+        <div className="flex items-center">
+          <div className="w-4 h-4 rounded-full bg-emerald-600 mr-2"></div>
+          <span className="text-sm text-emerald-800 font-medium">Front Dining Area</span>
+        </div>
+        <div className="flex items-center">
+          <div className="w-4 h-4 rounded-full bg-sky-600 mr-2"></div>
+          <span className="text-sm text-sky-800 font-medium">Outside</span>
+        </div>
+        <div className="flex items-center">
+          <div className="w-4 h-4 rounded-full bg-red-500 mr-2"></div>
+          <span className="text-sm text-red-700 font-medium">Reserved</span>
+        </div>
+      </div>
+      
       <p className="mt-4 text-center text-sm text-neutral-dark">
         Select an available table by clicking on it in the floor plan above.
       </p>
