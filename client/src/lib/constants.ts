@@ -2,9 +2,9 @@
 export const RESTAURANT_INFO = {
   name: "Andy's Grillhouse",
   tagline: "Experience the finest grilled cuisine in an atmosphere of rustic elegance",
-  address: "123 Grill Street, Flavortown, NY 10001",
-  phone: "(555) 123-4567",
-  email: "info@andysgrillhouse.com",
+  address: "105 Victoria Street, Seddon, VIC 3011",
+  phone: "03 937 92907",
+  email: "info@andysgrillhouse.com.au",
   hours: {
     monday: "5:00 PM - 10:00 PM",
     tuesday: "5:00 PM - 10:00 PM",

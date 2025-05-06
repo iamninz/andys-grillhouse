@@ -169,14 +169,18 @@ export default function Contact() {
                 </CardContent>
               </Card>
               
-              {/* Map Placeholder */}
-              <div className="mt-8 rounded-lg overflow-hidden h-[250px] bg-white/10 border border-white/30 flex items-center justify-center">
-                <div className="text-center p-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                  </svg>
-                  <p>Interactive Map Would Appear Here</p>
-                </div>
+              {/* Interactive Google Map */}
+              <div className="mt-8 rounded-lg overflow-hidden h-[350px] bg-white/10 border border-white/30">
+                <iframe 
+                  src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBRh4HD0SYwWRJXbpLsI3GkL7CSoFQrX4c&q=${encodeURIComponent(RESTAURANT_INFO.address)}&zoom=16`}
+                  width="100%" 
+                  height="100%" 
+                  style={{ border: 0 }} 
+                  allowFullScreen 
+                  loading="lazy" 
+                  title="Restaurant Location"
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
               </div>
             </div>
           </div>
