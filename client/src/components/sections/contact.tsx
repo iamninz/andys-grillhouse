@@ -169,18 +169,27 @@ export default function Contact() {
                 </CardContent>
               </Card>
               
-              {/* Interactive Google Map */}
+              {/* Interactive OpenStreetMap */}
               <div className="mt-8 rounded-lg overflow-hidden h-[350px] bg-white/10 border border-white/30">
                 <iframe 
-                  src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBRh4HD0SYwWRJXbpLsI3GkL7CSoFQrX4c&q=${encodeURIComponent(RESTAURANT_INFO.address)}&zoom=16`}
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=144.8860%2C-37.8191%2C144.9160%2C-37.7991&layer=mapnik&marker=-37.8091%2C144.9010`}
                   width="100%" 
                   height="100%" 
                   style={{ border: 0 }} 
                   allowFullScreen 
                   loading="lazy" 
                   title="Restaurant Location"
-                  referrerPolicy="no-referrer-when-downgrade"
                 ></iframe>
+              </div>
+              <div className="mt-2 text-center">
+                <a 
+                  href={`https://www.openstreetmap.org/?mlat=-37.8091&mlon=144.9010#map=16/-37.8091/144.9010`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-white/80 hover:text-white text-sm underline"
+                >
+                  View Larger Map
+                </a>
               </div>
             </div>
           </div>
