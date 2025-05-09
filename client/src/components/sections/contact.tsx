@@ -172,18 +172,20 @@ export default function Contact() {
               {/* Interactive OpenStreetMap */}
               <div className="mt-8 rounded-lg overflow-hidden h-[350px] bg-white/10 border border-white/30">
                 <iframe 
-                  src={`https://www.openstreetmap.org/export/embed.html?bbox=144.8860%2C-37.8191%2C144.9160%2C-37.7991&layer=mapnik&marker=-37.8091%2C144.9010`}
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3152.31732554112!2d144.88953597564708!3d-37.806035633596004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65df59f3fa501%3A0xf286bd1b98a8d756!2s105%20Victoria%20St%2C%20Seddon%20VIC%203011%2C%20Australia!5e0!3m2!1sen!2sph!4v1746766391267!5m2!1sen!2sph" 
                   width="100%" 
                   height="100%" 
                   style={{ border: 0 }} 
                   allowFullScreen 
                   loading="lazy" 
-                  title="Restaurant Location"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Two One Ten location"
+                  className="rounded-xl"
                 ></iframe>
               </div>
               <div className="mt-2 text-center">
                 <a 
-                  href={`https://www.openstreetmap.org/?mlat=-37.8091&mlon=144.9010#map=16/-37.8091/144.9010`} 
+                  href="https://maps.app.goo.gl/LPnh7Z8DrAAcbHNf8" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-white/80 hover:text-white text-sm underline"

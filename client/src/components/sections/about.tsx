@@ -1,6 +1,25 @@
-import { ABOUT_IMAGES, RESTAURANT_INFO } from "@/lib/constants";
+import { RESTAURANT_INFO } from "@/lib/constants";
+import aboutImg1 from "@/assets/about/about-img-1.jpg";
+import aboutImg2 from "@/assets/about/about-img-2.jpg";
+import aboutImg3 from "@/assets/about/about-img-3.jpg";
+import aboutImg4 from "@/assets/about/about-img-4.jpg";
+import aboutImg5 from "@/assets/about/about-img-5.jpg";
+import aboutImg6 from "@/assets/about/about-img-6.jpg";
 
 export default function About() {
+  // Define our new custom images array
+  const aboutImages = [
+    { src: aboutImg1, alt: "Chef cooking with flames" },
+    { src: aboutImg2, alt: "Steaks on the grill with flames" },
+    { src: aboutImg3, alt: "Chef cooking with fire" },
+    { src: aboutImg4, alt: "Chef cutting meat" },
+    { src: aboutImg5, alt: "Perfectly plated steak dish" },
+    { src: aboutImg6, alt: "Grilled meat with sides" }
+  ];
+  
+  // Select 4 images to display in the grid
+  const displayImages = aboutImages.slice(0, 4);
+  
   return (
     <section id="about" className="py-16 bg-neutral-light">
       <div className="container mx-auto px-4">
@@ -10,38 +29,24 @@ export default function About() {
               <div className="lg:pr-12">
                 <h2 className="font-heading text-4xl font-bold mb-6 text-primary">About {RESTAURANT_INFO.name}</h2>
                 <p className="text-foreground text-lg mb-6">
-                  Founded in {RESTAURANT_INFO.founded}, {RESTAURANT_INFO.name} has been serving the finest grilled cuisine 
-                  with a commitment to quality and exceptional dining experiences.
+                  {RESTAURANT_INFO.name} is where premium grilling meets refined dining, delivering high-quality, expertly cooked dishes in an inviting yet elevated setting. Every dish is crafted over an open flame, bringing out bold, rich flavors that set us apart.
                 </p>
                 <p className="text-foreground text-lg mb-6">
-                  Our passionate team of chefs combines traditional grilling techniques with innovative flavors 
-                  to create dishes that delight our guests.
+                  Founded by Andy, a seasoned chef with deep roots in Williamstown and the West, Andy's Grillhouse brings his expertise from top pubs to a new level of dining in Seddon. Our menu is built around the essence of the grill—steaks, seafood, and flame-kissed specialties—all served with the finesse of a high-end establishment but without the extravagant price tag.
                 </p>
                 <p className="text-foreground text-lg mb-8">
-                  We source our ingredients from local farmers and suppliers whenever possible, 
-                  ensuring freshness and supporting our community.
+                  Andy's Grillhouse isn't just a meal—it's an experience. Whether it's a casual night out or a special occasion, our warm atmosphere and exceptional food make it the perfect place to celebrate, indulge, and enjoy.
                 </p>
-                <div className="flex items-center p-4 bg-neutral-light rounded-lg">
-                  <img 
-                    src={RESTAURANT_INFO.founderImage} 
-                    alt={RESTAURANT_INFO.founderName} 
-                    className="w-16 h-16 rounded-full object-cover mr-4 border-2 border-primary"
-                  />
-                  <div>
-                    <p className="font-heading font-bold text-primary">{RESTAURANT_INFO.founderName}</p>
-                    <p className="text-sm text-foreground">{RESTAURANT_INFO.founderTitle}</p>
-                  </div>
-                </div>
               </div>
             </div>
             <div className="w-full lg:w-1/2">
               <div className="grid grid-cols-2 gap-4">
-                {ABOUT_IMAGES.map((image, index) => (
+                {displayImages.map((image, index) => (
                   <img 
                     key={index}
-                    src={image} 
-                    alt={`Restaurant interior ${index + 1}`} 
-                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10"
+                    src={image.src} 
+                    alt={image.alt} 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
                   />
                 ))}
               </div>

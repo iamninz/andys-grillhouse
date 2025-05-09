@@ -21,8 +21,8 @@ export const RESTAURANT_INFO = {
     yelp: "https://yelp.com/andysgrillhouse"
   },
   founded: 2010,
-  founderName: "Andy Johnson",
-  founderTitle: "Founder & Head Chef",
+  founderName: "Andy",
+  founderTitle: "Founder",
   founderImage: "https://images.unsplash.com/photo-1500048993953-d23a436266cf?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80"
 };
 
