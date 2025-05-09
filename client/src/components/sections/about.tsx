@@ -7,7 +7,7 @@ import aboutImg5 from "@/assets/about/about-img-5.jpg";
 import aboutImg6 from "@/assets/about/about-img-6.jpg";
 
 export default function About() {
-  // Define our new custom images array
+  // Define our new custom images array with all 6 images
   const aboutImages = [
     { src: aboutImg1, alt: "Chef cooking with flames" },
     { src: aboutImg2, alt: "Steaks on the grill with flames" },
@@ -16,9 +16,6 @@ export default function About() {
     { src: aboutImg5, alt: "Perfectly plated steak dish" },
     { src: aboutImg6, alt: "Grilled meat with sides" }
   ];
-  
-  // Select 4 images to display in the grid
-  const displayImages = aboutImages.slice(0, 4);
   
   return (
     <section id="about" className="py-16 bg-neutral-light">
@@ -41,14 +38,43 @@ export default function About() {
             </div>
             <div className="w-full lg:w-1/2">
               <div className="grid grid-cols-2 gap-4">
-                {displayImages.map((image, index) => (
+                {/* First row */}
+                <div className="space-y-4">
                   <img 
-                    key={index}
-                    src={image.src} 
-                    alt={image.alt} 
+                    src={aboutImg1} 
+                    alt="Chef cooking with flames" 
                     className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
                   />
-                ))}
+                  <img 
+                    src={aboutImg3} 
+                    alt="Chef cooking with fire" 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
+                  />
+                  <img 
+                    src={aboutImg5} 
+                    alt="Perfectly plated steak dish" 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                
+                {/* Second row */}
+                <div className="space-y-4">
+                  <img 
+                    src={aboutImg2} 
+                    alt="Steaks on the grill with flames" 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
+                  />
+                  <img 
+                    src={aboutImg4} 
+                    alt="Chef cutting meat" 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
+                  />
+                  <img 
+                    src={aboutImg6} 
+                    alt="Grilled meat with sides" 
+                    className="rounded-lg shadow-lg w-full h-48 object-cover border border-neutral-dark/10 hover:transform hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
               </div>
             </div>
           </div>
