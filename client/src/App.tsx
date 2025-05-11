@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
+import Favicon from "@/components/common/Favicon";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
