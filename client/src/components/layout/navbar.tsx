@@ -15,6 +15,7 @@ export default function Navbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const { user, logoutMutation } = useAuth();
   
   // Function to handle anchor link clicks
@@ -37,20 +38,55 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY;
+      
+      // Set navbar background when scrolled
       if (scrollPosition > 50) {
         setScrolled(true);
       } else {
         setScrolled(false);
       }
+      
+      // Only detect sections on the home page
+      if (location === '/') {
+        // Check which section is in the viewport
+        const sections = ['home', 'about', 'specials', 'menu', 'contact'];
+        let currentSection = null;
+        
+        // Check home section (top of page)
+        if (scrollPosition < 300) {
+          currentSection = null; // Home is active when no other section is
+        } else {
+          // Check other sections
+          for (const sectionId of sections) {
+            if (sectionId === 'home') continue; // Already handled above
+            
+            const section = document.getElementById(sectionId);
+            if (section) {
+              const sectionTop = section.offsetTop - 200; // Offset for navbar height
+              const sectionBottom = sectionTop + section.offsetHeight;
+              
+              if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                currentSection = sectionId;
+                break;
+              }
+            }
+          }
+        }
+        
+        setActiveSection(currentSection);
+      }
     };
     
     window.addEventListener('scroll', handleScroll);
+    
+    // Initial check
+    handleScroll();
     
     // Cleanup
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [location]);
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -62,15 +98,19 @@ export default function Navbar() {
   ];
 
   const isActive = (path: string) => {
-    // For anchor links like /#about, just check if we're on home page
-    if (path.includes('#')) {
-      const basePath = path.split('#')[0];
-      return location === basePath || location === basePath + '/';
+    // For home path, active if we're on home page and near the top
+    if (path === "/") {
+      return location === "/" && !activeSection;
     }
     
-    // For regular paths
-    if (path === "/") return location === "/";
-    return location.startsWith(path);
+    // For anchor links like /#about, check if we've scrolled to that section
+    if (path.includes('#')) {
+      const sectionId = path.split('#')[1];
+      return activeSection === sectionId;
+    }
+    
+    // For other regular paths
+    return location.startsWith(path) && path !== "/";
   };
 
   // Use transparent navbar only on home page, colored navbar elsewhere
@@ -95,6 +135,17 @@ export default function Navbar() {
                       <a 
                         href={link.href}
                         onClick={(e) => scrollToSection(e, link.href.split('#')[1])}
+                        className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
+                      >
+                        {link.label}
+                      </a>
+                    ) : link.href === "/" && location === "/" ? (
+                      <a 
+                        href="/"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
                       >
                         {link.label}
@@ -258,6 +309,22 @@ export default function Navbar() {
                                 }`}
                                 onClick={(e) => {
                                   scrollToSection(e, link.href.split('#')[1]);
+                                  setMobileMenuOpen(false);
+                                }}
+                              >
+                                {link.label}
+                              </a>
+                            ) : link.href === "/" && location === "/" ? (
+                              <a 
+                                href="/"
+                                className={`block py-3 px-4 rounded-lg text-lg font-medium ${
+                                  isActive(link.href) 
+                                    ? 'bg-white/20 text-secondary font-semibold border-l-4 border-secondary' 
+                                    : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
+                                }`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  window.scrollTo({ top: 0, behavior: 'smooth' });
                                   setMobileMenuOpen(false);
                                 }}
                               >
