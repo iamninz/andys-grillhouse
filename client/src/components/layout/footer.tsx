@@ -72,8 +72,9 @@ export default function Footer() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <div>
-                    <p className="mb-1">Monday - Thursday: {RESTAURANT_INFO.hours.monday}</p>
-                    <p className="mb-1">Friday - Saturday: {RESTAURANT_INFO.hours.friday}</p>
+                    <p className="mb-1"> Monday: {RESTAURANT_INFO.hours.monday} </p>
+                    <p className="mb-1">Tuesday - Friday: {RESTAURANT_INFO.hours.tuesday}</p>
+                    <p className="mb-1">Saturday: {RESTAURANT_INFO.hours.saturday}</p>
                     <p>Sunday: {RESTAURANT_INFO.hours.sunday}</p>
                   </div>
                 </div>

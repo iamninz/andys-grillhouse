@@ -4,15 +4,15 @@ export const RESTAURANT_INFO = {
   tagline: "Experience the finest grilled cuisine in an atmosphere of rustic elegance",
   address: "105 Victoria Street, Seddon, VIC 3011",
   phone: "03 937 92907",
-  email: "info@andysgrillhouse.com.au",
+  email: "andysgrillhouse@yahoo.com",
   hours: {
-    monday: "5:00 PM - 10:00 PM",
+    monday: "Closed",
     tuesday: "5:00 PM - 10:00 PM",
     wednesday: "5:00 PM - 10:00 PM",
     thursday: "5:00 PM - 10:00 PM",
-    friday: "5:00 PM - 11:00 PM",
-    saturday: "5:00 PM - 11:00 PM",
-    sunday: "4:00 PM - 9:00 PM"
+    friday: "5:00 PM - 10:00 PM",
+    saturday: "12:00 PM - 10:00 PM",
+    sunday: "12:00 PM - 9:00 PM"
   },
   social: {
     facebook: "https://facebook.com/andysgrillhouse",
