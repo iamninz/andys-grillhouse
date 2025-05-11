@@ -17,6 +17,22 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { user, logoutMutation } = useAuth();
   
+  // Function to handle anchor link clicks
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    e.preventDefault();
+    
+    // Only process if we're on the home page
+    if (location === '/' || location === '') {
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      // If not on home page, navigate to home page with the anchor
+      window.location.href = `/#${sectionId}`;
+    }
+  };
+
   // Add scroll event listener
   useEffect(() => {
     const handleScroll = () => {
@@ -46,6 +62,13 @@ export default function Navbar() {
   ];
 
   const isActive = (path: string) => {
+    // For anchor links like /#about, just check if we're on home page
+    if (path.includes('#')) {
+      const basePath = path.split('#')[0];
+      return location === basePath || location === basePath + '/';
+    }
+    
+    // For regular paths
     if (path === "/") return location === "/";
     return location.startsWith(path);
   };
@@ -68,12 +91,22 @@ export default function Navbar() {
                 
                 return (
                   <li key={link.href}>
-                    <Link 
-                      href={link.href} 
-                      className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href.includes('#') ? (
+                      <a 
+                        href={link.href}
+                        onClick={(e) => scrollToSection(e, link.href.split('#')[1])}
+                        className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link 
+                        href={link.href} 
+                        className={`nav-link font-medium ${isActive(link.href) ? 'text-secondary font-semibold' : 'text-white hover:text-secondary'}`}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 );
               })}
@@ -215,17 +248,34 @@ export default function Navbar() {
                         
                         return (
                           <li key={link.href}>
-                            <Link 
-                              href={link.href}
-                              className={`block py-3 px-4 rounded-lg text-lg font-medium ${
-                                isActive(link.href) 
-                                  ? 'bg-white/20 text-secondary font-semibold border-l-4 border-secondary' 
-                                  : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
-                              }`}
-                              onClick={() => setMobileMenuOpen(false)}
-                            >
-                              {link.label}
-                            </Link>
+                            {link.href.includes('#') ? (
+                              <a 
+                                href={link.href}
+                                className={`block py-3 px-4 rounded-lg text-lg font-medium ${
+                                  isActive(link.href) 
+                                    ? 'bg-white/20 text-secondary font-semibold border-l-4 border-secondary' 
+                                    : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
+                                }`}
+                                onClick={(e) => {
+                                  scrollToSection(e, link.href.split('#')[1]);
+                                  setMobileMenuOpen(false);
+                                }}
+                              >
+                                {link.label}
+                              </a>
+                            ) : (
+                              <Link 
+                                href={link.href}
+                                className={`block py-3 px-4 rounded-lg text-lg font-medium ${
+                                  isActive(link.href) 
+                                    ? 'bg-white/20 text-secondary font-semibold border-l-4 border-secondary' 
+                                    : 'text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50'
+                                }`}
+                                onClick={() => setMobileMenuOpen(false)}
+                              >
+                                {link.label}
+                              </Link>
+                            )}
                           </li>
                         );
                       })}

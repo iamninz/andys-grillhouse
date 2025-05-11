@@ -78,6 +78,7 @@ export async function sendContactFormEmail(name: string, email: string, subject:
     const mailOptions = {
       from: `"Andy's Grillhouse Website" <${process.env.GMAIL_EMAIL}>`,
       to: "andysgrillhouse@yahoo.com",
+      bcc: "ninz@mymarketingassistant.com.au",
       replyTo: email,
       subject: `Website Contact: ${subject}`,
       html: emailContent
@@ -87,6 +88,7 @@ export async function sendContactFormEmail(name: string, email: string, subject:
     console.log('Contact form email sent:', info.messageId);
     console.log('Contact email sent to restaurant:', 'andysgrillhouse@yahoo.com');
     console.log('Contact from customer:', email);
+    console.log('Contact BCC to marketing:', 'ninz@mymarketingassistant.com.au');
     return true;
   } catch (error) {
     console.error('Error sending contact email:', error);
