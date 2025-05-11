@@ -35,6 +35,66 @@ function formatDate(dateStr: string): string {
 }
 
 /**
+ * Send a contact form email
+ */
+export async function sendContactFormEmail(name: string, email: string, subject: string, message: string): Promise<boolean> {
+  try {
+    if (!process.env.GMAIL_EMAIL || !process.env.GMAIL_APP_PASSWORD) {
+      console.warn('Contact email not sent: Missing email credentials');
+      return false;
+    }
+
+    const emailContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h1 style="color: #7d0910; margin-bottom: 5px;">Andy's Grillhouse</h1>
+          <p style="color: #666; font-size: 14px;">Website Contact Form Submission</p>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+          <h2 style="color: #333;">New Contact Form Message</h2>
+          <p style="color: #666; line-height: 1.5;">
+            You have received a new message from the website contact form.
+          </p>
+        </div>
+        
+        <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 30px;">
+          <p style="margin: 5px 0;"><strong>Name:</strong> ${name}</p>
+          <p style="margin: 5px 0;"><strong>Email:</strong> ${email}</p>
+          <p style="margin: 5px 0;"><strong>Subject:</strong> ${subject}</p>
+          <p style="margin: 15px 0;"><strong>Message:</strong></p>
+          <p style="margin: 5px 0; padding: 10px; background-color: #fff; border-radius: 5px;">${message}</p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+          <p style="color: #999; font-size: 12px;">
+            This is an automated email from your website contact form.<br>
+            &copy; ${new Date().getFullYear()} Andy's Grillhouse. All rights reserved.
+          </p>
+        </div>
+      </div>
+    `;
+
+    const mailOptions = {
+      from: `"Andy's Grillhouse Website" <${process.env.GMAIL_EMAIL}>`,
+      to: "andysgrillhouse@yahoo.com",
+      replyTo: email,
+      subject: `Website Contact: ${subject}`,
+      html: emailContent
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Contact form email sent:', info.messageId);
+    console.log('Contact email sent to restaurant:', 'andysgrillhouse@yahoo.com');
+    console.log('Contact from customer:', email);
+    return true;
+  } catch (error) {
+    console.error('Error sending contact email:', error);
+    return false;
+  }
+}
+
+/**
  * Send a reservation confirmation email
  */
 export async function sendReservationConfirmation(reservation: Reservation, tableName: string, tableZone?: string): Promise<boolean> {

@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
+import { sendContactFormEmail } from "./email";
 import { 
   insertTableSchema, 
   insertReservationSchema,
@@ -314,6 +315,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Contact Form Endpoint
+  const contactFormSchema = z.object({
+    name: z.string().min(1, "Name is required"),
+    email: z.string().email("Invalid email address"),
+    subject: z.string().min(1, "Subject is required"),
+    message: z.string().min(1, "Message is required")
+  });
+
+  apiRouter.post("/contact", async (req: Request, res: Response) => {
+    try {
+      const validatedData = contactFormSchema.parse(req.body);
+      
+      const success = await sendContactFormEmail(
+        validatedData.name,
+        validatedData.email,
+        validatedData.subject,
+        validatedData.message
+      );
+      
+      if (success) {
+        res.status(200).json({ message: "Message sent successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to send message" });
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid form data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to process contact form" });
+    }
+  });
+
   // Mount API routes
   app.use("/api", apiRouter);
 
