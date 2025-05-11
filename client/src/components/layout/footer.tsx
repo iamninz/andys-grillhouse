@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { RESTAURANT_INFO } from "@/lib/constants";
 import { Facebook, Instagram, Twitter, Globe } from "lucide-react";
-
+import logoFooterPath from "@/assets/agh-logo-footer.png";
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   
@@ -13,8 +13,11 @@ export default function Footer() {
           <div>
             <div className="mb-6">
               <Link href="/" className="flex items-center">
-                <span className="font-brand text-4xl text-accent">Andy's</span>
-                <span className="font-heading font-bold ml-2 text-xl">Grillhouse</span>
+                <img 
+                  src={logoFooterPath} 
+                  alt="Andy's Grillhouse" 
+                  className={`transition-all duration-300 h-14 md:h-20`} 
+                />
               </Link>
             </div>
             <p className="mb-6">
@@ -94,7 +97,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-primary/20 mt-8 pt-8 text-center text-sm text-foreground/70">
-          <p>&copy; {currentYear} {RESTAURANT_INFO.name}. All Rights Reserved.</p>
+          <p>&copy; {currentYear} {RESTAURANT_INFO.name}. All Rights Reserved. Made by <a href="https://mymarketingassistant.com.au" target="_blank">My Marketing Assistant</a></p>
         </div>
       </div>
     </footer>
