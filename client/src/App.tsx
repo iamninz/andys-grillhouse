@@ -57,6 +57,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
+          <Favicon />
           <Toaster />
           <Router />
         </TooltipProvider>
