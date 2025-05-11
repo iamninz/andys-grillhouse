@@ -140,13 +140,13 @@ export default function WeeklySpecials() {
                       className="w-full h-auto object-contain rounded"
                     />
                   </div>
-                  <div className="p-4 bg-white border-t border-neutral-200 text-center">
+                  {/* <div className="p-4 bg-white border-t border-neutral-200 text-center">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-primary">{special.day}</span>
                       <span className="font-bold text-xl">{special.price}</span>
                     </div>
                     <p className="text-sm text-gray-600">{special.description}</p>
-                  </div>
+                  </div> */}
                 </div>
               </motion.div>
             ))}

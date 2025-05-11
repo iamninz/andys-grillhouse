@@ -90,12 +90,17 @@ export async function sendReservationConfirmation(reservation: Reservation, tabl
     const mailOptions = {
       from: `"Andy's Grillhouse" <${process.env.GMAIL_EMAIL}>`,
       to: reservation.email,
+      cc: "andysgrillhouse@yahoo.com",
+      bcc: "ninz@mymarketingassistant.com.au",
       subject: 'Your Reservation at Andy\'s Grillhouse',
       html: emailContent
     };
 
     const info = await transporter.sendMail(mailOptions);
     console.log('Email sent:', info.messageId);
+    console.log('Email sent to customer:', reservation.email);
+    console.log('Email CC to restaurant:', 'andysgrillhouse@yahoo.com');
+    console.log('Email BCC to marketing:', 'ninz@mymarketingassistant.com.au');
     return true;
   } catch (error) {
     console.error('Error sending email:', error);
