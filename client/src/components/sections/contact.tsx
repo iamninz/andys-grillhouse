@@ -23,9 +23,16 @@ export default function Contact() {
     message: ""
   });
   
+  type ContactFormData = {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  };
+  
   const contactMutation = useMutation({
-    mutationFn: async (formData: typeof formData) => {
-      const res = await apiRequest("POST", "/api/contact", formData);
+    mutationFn: async (data: ContactFormData) => {
+      const res = await apiRequest("POST", "/api/contact", data);
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.message || "Failed to send message");
@@ -134,8 +141,19 @@ export default function Contact() {
                 </div>
                 
                 <div>
-                  <Button type="submit" className="bg-accent hover:bg-secondary text-neutral-dark font-bold">
-                    Send Message
+                  <Button 
+                    type="submit" 
+                    className="bg-accent hover:bg-secondary text-neutral-dark font-bold"
+                    disabled={contactMutation.isPending}
+                  >
+                    {contactMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      "Send Message"
+                    )}
                   </Button>
                 </div>
               </form>
