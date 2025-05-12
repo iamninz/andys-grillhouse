@@ -196,12 +196,12 @@ export default function WeeklySpecials() {
                       </div>
                     )}
                     
-                    {/* Fixed height image container */}
-                    <div className="p-2 flex justify-center items-center" style={{ height: '400px' }}>
+                    {/* Full-size image container - no padding so image fills entire space */}
+                    <div className="flex-1 overflow-hidden" style={{ maxHeight: '450px' }}>
                       <img 
                         src={special.image} 
                         alt={special.name} 
-                        className="w-[95%] h-[95%] object-contain"
+                        className="w-full h-full object-fill"
                       />
                     </div>
                     
