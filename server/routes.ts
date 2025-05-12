@@ -263,7 +263,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           tableName: allTableNames,
           tableZone: uniqueZones,
           additionalReservationIds: additionalReservations.map(r => r.id),
-          totalCapacity
+          totalCapacity,
+          // Make sure we specifically include the correct guest count
+          guests: validatedData.guests
         });
       } catch (emailError) {
         console.error("Email sending error:", emailError);
@@ -274,7 +276,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           tableName: totalTables.map(t => t.name).join(', '),
           tableZone: uniqueZones,
           additionalReservationIds: additionalReservations.map(r => r.id),
-          totalCapacity
+          totalCapacity,
+          // Make sure we specifically include the correct guest count
+          guests: validatedData.guests
         });
       }
     } catch (error) {
