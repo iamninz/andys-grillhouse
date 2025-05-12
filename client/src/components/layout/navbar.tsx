@@ -90,7 +90,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/menu", label: "Menu" },
+    { href: "/AGH Menu.pdf", label: "Menu", isExternal: true },
     { href: "/reservation", label: "Reservations" },
     { href: "/#about", label: "About" },
     { href: "/#contact", label: "Contact" },
@@ -131,7 +131,16 @@ export default function Navbar() {
                 
                 return (
                   <li key={link.href}>
-                    {link.href.includes('#') ? (
+                    {link.isExternal ? (
+                      <a 
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`nav-link font-medium text-white hover:text-secondary`}
+                      >
+                        {link.label}
+                      </a>
+                    ) : link.href.includes('#') ? (
                       <a 
                         href={link.href}
                         onClick={(e) => scrollToSection(e, link.href.split('#')[1])}
@@ -299,7 +308,17 @@ export default function Navbar() {
                         
                         return (
                           <li key={link.href}>
-                            {link.href.includes('#') ? (
+                            {link.isExternal ? (
+                              <a 
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block py-3 px-4 rounded-lg text-lg font-medium text-white hover:bg-white/10 hover:border-l-4 hover:border-secondary/50"
+                                onClick={() => setMobileMenuOpen(false)}
+                              >
+                                {link.label}
+                              </a>
+                            ) : link.href.includes('#') ? (
                               <a 
                                 href={link.href}
                                 className={`block py-3 px-4 rounded-lg text-lg font-medium ${
