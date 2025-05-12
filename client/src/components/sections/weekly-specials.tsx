@@ -177,7 +177,7 @@ export default function WeeklySpecials() {
                   key={special.id}
                   className={`bg-white rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 ${
                     isCenter 
-                      ? 'md:scale-110 z-10 relative' 
+                      ? 'md:scale-110 z-10 relative md:min-w-[300px]' 
                       : 'md:scale-95 opacity-80'
                   } ${
                     isTodaysSpecial && isCenter 
@@ -197,11 +197,11 @@ export default function WeeklySpecials() {
                     )}
                     
                     {/* Fixed height image container */}
-                    <div className="p-2 flex justify-center items-center" style={{ height: '280px' }}>
+                    <div className="p-2 flex justify-center items-center" style={{ height: '340px' }}>
                       <img 
                         src={special.image} 
                         alt={special.name} 
-                        className="max-w-full max-h-full object-contain"
+                        className="w-auto h-auto max-w-full max-h-full"
                       />
                     </div>
                     
