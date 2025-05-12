@@ -235,12 +235,20 @@ export default function WeeklySpecials() {
           </div>
         </div>
         
-        <div className="mt-10 text-center">
+        <div className="mt-10 text-center space-x-4">
           <a 
             href="/reservation" 
             className="inline-block bg-primary text-white font-bold py-3 px-8 rounded-lg hover:bg-secondary transition-colors duration-300 shadow-lg"
           >
             Reserve for a Special
+          </a>
+          <a 
+            href="/menu.pdf" 
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block bg-secondary text-white font-bold py-3 px-8 rounded-lg hover:bg-primary transition-colors duration-300 shadow-lg"
+          >
+            View Full Menu
           </a>
         </div>
       </div>
