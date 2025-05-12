@@ -2,9 +2,9 @@ import { RESTAURANT_INFO } from "@/lib/constants";
 import aboutImg1 from "@/assets/about/about-img-1.jpg";
 import aboutImg2 from "@/assets/about/about-img-2.jpg";
 import aboutImg3 from "@/assets/about/about-img-3.jpg";
-import aboutImg4 from "@/assets/about/about-img-4.jpg";
-import aboutImg5 from "@/assets/about/about-img-5.jpg";
-import aboutImg6 from "@/assets/about/about-img-6.jpg";
+import aboutImg4 from "@/assets/about/about-img-8.jpg";
+import aboutImg5 from "@/assets/about/about-img-9.jpg";
+import aboutImg6 from "@/assets/about/about-img-10.jpg";
 
 export default function About() {
   // Define our new custom images array with all 6 images

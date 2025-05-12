@@ -3,6 +3,7 @@ import Features from "@/components/sections/features";
 import About from "@/components/sections/about";
 import Contact from "@/components/sections/contact";
 import WeeklySpecials from "@/components/sections/weekly-specials";
+import grilledSalmonImg from "@/assets/grilled-salmon.jpg";
 
 export default function Home() {
   return (
@@ -49,7 +50,7 @@ export default function Home() {
             {/* Menu Item 2 */}
             <div className="bg-white rounded-lg overflow-hidden shadow-lg">
               <img 
-                src="https://images.unsplash.com/photo-1615937691194-97dbd3f3dc29?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                src={grilledSalmonImg}
                 alt="Cedar Plank Salmon" 
                 className="w-full h-56 object-cover"
               />
