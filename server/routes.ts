@@ -229,18 +229,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const additionalReservation = await storage.createReservation({
           ...validatedData,
           tableId: table.id,
-          notes: `Part of multi-table reservation #${newReservation.id}`
+          specialRequests: `Part of multi-table reservation #${newReservation.id}`
         });
         additionalReservations.push(additionalReservation);
       }
       
+      // Get combined table information for the email
+      const allTableNames = totalTables.map(t => t.name).join(', ');
+      
+      // Get unique zones manually
+      const uniqueZonesArray: string[] = [];
+      totalTables.forEach(t => {
+        if (t.zone && !uniqueZonesArray.includes(t.zone)) {
+          uniqueZonesArray.push(t.zone);
+        }
+      });
+      const uniqueZones = uniqueZonesArray.join(', ');
+      
       try {
         // Import email service and send confirmation email
         const { sendReservationConfirmation } = await import('./email');
-        
-        // Get combined table information for the email
-        const allTableNames = totalTables.map(t => t.name).join(', ');
-        const uniqueZones = [...new Set(totalTables.map(t => t.zone).filter(Boolean))].join(', ');
         
         const emailSent = await sendReservationConfirmation(
           newReservation, 
@@ -264,7 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ...newReservation, 
           emailSent: false,
           tableName: totalTables.map(t => t.name).join(', '),
-          tableZone: [...new Set(totalTables.map(t => t.zone).filter(Boolean))].join(', '),
+          tableZone: uniqueZones,
           additionalReservationIds: additionalReservations.map(r => r.id),
           totalCapacity
         });

@@ -15,6 +15,9 @@ interface ReservationConfirmationProps {
     tableZone?: string;
     specialRequests?: string | null;
     emailSent: boolean;
+    totalCapacity?: number;
+    selectedTables?: any[];
+    additionalReservationIds?: number[];
   };
   onClose: () => void;
 }
@@ -95,13 +98,23 @@ export default function ReservationConfirmation({
               <span className="font-bold text-gray-900">{reservation.guests} {reservation.guests === 1 ? 'person' : 'people'}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-700 font-medium">Table:</span>
+              <span className="text-gray-700 font-medium">
+                {reservation.selectedTables && reservation.selectedTables.length > 1 
+                  ? `Tables (${reservation.selectedTables.length}):` 
+                  : "Table:"}
+              </span>
               <span className="font-bold text-gray-900">{reservation.tableName}</span>
             </div>
             {reservation.tableZone && (
               <div className="flex justify-between items-center">
                 <span className="text-gray-700 font-medium">Zone:</span>
                 <span className="font-bold text-gray-900">{reservation.tableZone}</span>
+              </div>
+            )}
+            {reservation.totalCapacity && (
+              <div className="flex justify-between items-center">
+                <span className="text-gray-700 font-medium">Table Capacity:</span>
+                <span className="font-bold text-gray-900">{reservation.totalCapacity} seats</span>
               </div>
             )}
             {reservation.specialRequests && (
