@@ -7,13 +7,13 @@ import { ZONE_COLORS, TABLE_ZONES } from "@/lib/constants";
 
 interface FloorPlanProps {
   tables: TableWithStatus[];
-  selectedTable: TableWithStatus | null;
+  selectedTables: TableWithStatus[];
   onTableSelect: (table: TableWithStatus) => void;
 }
 
 export default function FloorPlan({ 
   tables, 
-  selectedTable, 
+  selectedTables, 
   onTableSelect 
 }: FloorPlanProps) {
   // Find the maximum x coordinate of any table to ensure proper width
@@ -121,9 +121,12 @@ export default function FloorPlan({
                   // Determine zone-based color
                   const zone = table.zone || TABLE_ZONES[0];
                   
+                  // Check if this table is in the selectedTables array
+                  const isSelected = selectedTables.some(selected => selected.id === table.id);
+                  
                   // Determine status color
                   let bgColor;
-                  if (selectedTable?.id === table.id) {
+                  if (isSelected) {
                     bgColor = "#9333EA"; // Purple (distinct from all zone colors)
                   } else if (table.status === "reserved") {
                     bgColor = "#F44336"; // Alert red
@@ -153,8 +156,8 @@ export default function FloorPlan({
                         height: `${table.height}px`,
                         background: bgColor,
                         border: '1px solid rgba(0,0,0,0.1)',
-                        boxShadow: selectedTable?.id === table.id ? '0 0 0 3px #9333EA, 0 2px 4px rgba(0,0,0,0.2)' : '0 2px 4px rgba(0,0,0,0.2)',
-                        transform: selectedTable?.id === table.id ? 'scale(1.05)' : 'scale(1)',
+                        boxShadow: isSelected ? '0 0 0 3px #9333EA, 0 2px 4px rgba(0,0,0,0.2)' : '0 2px 4px rgba(0,0,0,0.2)',
+                        transform: isSelected ? 'scale(1.05)' : 'scale(1)',
                         opacity: table.status === "reserved" ? 0.7 : 1
                       }}
                       onClick={() => isInteractive && onTableSelect(table)}

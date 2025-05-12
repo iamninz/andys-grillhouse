@@ -4,20 +4,24 @@ import FloorPlan from "./floor-plan";
 
 interface TableSelectorProps {
   tables: TableWithStatus[];
-  selectedTable: TableWithStatus | null;
+  selectedTables: TableWithStatus[];
   onTableSelect: (table: TableWithStatus) => void;
   isLoading: boolean;
   selectedDate: string;
   selectedTime: string;
+  guestCount: number;
+  totalCapacity: number;
 }
 
 export default function TableSelector({
   tables,
-  selectedTable,
+  selectedTables,
   onTableSelect,
   isLoading,
   selectedDate,
-  selectedTime
+  selectedTime,
+  guestCount,
+  totalCapacity
 }: TableSelectorProps) {
   // Convert 24h time to 12h time for display
   const formatTime = (time: string) => {
@@ -39,13 +43,23 @@ export default function TableSelector({
         </div>
       </div>
       
+      {/* Reservation Instructions */}
+      <div className="mb-6 bg-blue-50 border-l-4 border-blue-400 p-4 rounded-md">
+        <h4 className="text-lg font-medium text-blue-900 mb-1">Multiple Table Selection</h4>
+        <p className="text-blue-800 text-sm">
+          You can select multiple tables to accommodate {guestCount} guests. 
+          Click on available tables to select or deselect them. 
+          The total capacity of your selected tables should be at least {guestCount}.
+        </p>
+      </div>
+      
       {/* Floor Plan */}
       {isLoading ? (
         <Skeleton className="w-full h-[500px] rounded-lg" />
       ) : (
         <FloorPlan 
           tables={tables} 
-          selectedTable={selectedTable} 
+          selectedTables={selectedTables} 
           onTableSelect={onTableSelect} 
         />
       )}
@@ -68,10 +82,34 @@ export default function TableSelector({
           <div className="w-4 h-4 rounded-full bg-red-500 mr-2"></div>
           <span className="text-sm text-red-700 font-medium">Reserved</span>
         </div>
+        <div className="flex items-center">
+          <div className="w-4 h-4 rounded-full bg-purple-600 mr-2"></div>
+          <span className="text-sm text-purple-800 font-medium">Selected</span>
+        </div>
       </div>
       
+      {/* Selected Tables List */}
+      {selectedTables.length > 0 && (
+        <div className="mt-6 bg-gray-50 border rounded-md p-4">
+          <h4 className="font-medium mb-2 text-sm">Selected Tables:</h4>
+          <div className="flex flex-wrap gap-2">
+            {selectedTables.map(table => (
+              <div 
+                key={table.id}
+                className="bg-purple-100 border border-purple-300 px-3 py-1 rounded-full text-xs flex items-center"
+              >
+                <span className="font-medium mr-1">{table.name}</span>
+                <span className="text-gray-500">({table.capacity} seats)</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
       <p className="mt-4 text-center text-sm text-neutral-dark">
-        Select an available table by clicking on it in the floor plan above.
+        {selectedTables.length === 0 
+          ? "Select available tables by clicking on them in the floor plan above."
+          : "Click on selected tables to deselect them if needed."}
       </p>
     </div>
   );
