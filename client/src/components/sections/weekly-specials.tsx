@@ -243,7 +243,7 @@ export default function WeeklySpecials() {
             Reserve for a Special
           </a>
           <a 
-            href="/menu.pdf" 
+            href="/assets/AGH Menu V1.pdf" 
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block bg-secondary text-white font-bold py-3 px-8 rounded-lg hover:bg-primary transition-colors duration-300 shadow-lg"

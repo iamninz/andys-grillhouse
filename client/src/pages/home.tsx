@@ -60,7 +60,7 @@ export default function Home() {
                   <span className="font-bold text-[#7d0910]">$34.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
-                  Crispy skin salmon with fennel ,orange, pomegranate salad side of sweet potatopuree & house tartare$
+                  Crispy skin salmon with fennel ,orange, pomegranate salad side of sweet potatopuree & house tartare
                 </p>
                 <div className="flex items-center text-sm text-foreground">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-success mr-2" viewBox="0 0 20 20" fill="currentColor">
