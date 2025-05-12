@@ -188,19 +188,20 @@ export default function WeeklySpecials() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                 >
-                  {/* Today's special badge */}
-                  {isTodaysSpecial && isCenter && (
-                    <div className="absolute top-0 left-0 right-0 bg-primary text-white py-2 text-center font-bold z-10">
-                      TODAY'S SPECIAL
-                    </div>
-                  )}
-                  
-                  <div className="flex flex-col h-full">
-                    <div className={`${isTodaysSpecial && isCenter ? 'pt-10' : 'p-2'} flex-1`}>
+                  <div className="flex flex-col h-full relative">
+                    {/* Today's special badge - positioned absolutely on top */}
+                    {isTodaysSpecial && isCenter && (
+                      <div className="absolute top-0 left-0 right-0 bg-primary text-white py-2 text-center font-bold z-10">
+                        TODAY'S SPECIAL
+                      </div>
+                    )}
+                    
+                    {/* Fixed height image container */}
+                    <div className="p-2 flex justify-center items-center" style={{ height: '280px' }}>
                       <img 
                         src={special.image} 
                         alt={special.name} 
-                        className="w-full h-auto object-contain rounded"
+                        className="max-w-full max-h-full object-contain"
                       />
                     </div>
                     
