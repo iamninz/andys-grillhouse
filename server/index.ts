@@ -2,10 +2,23 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedAdminUser } from "./seed";
+import path from "path";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Special routes for sitemap and robots.txt with proper content types
+app.get('/sitemap.xml', (req, res) => {
+  res.contentType('application/xml');
+  res.sendFile(path.join(process.cwd(), 'public/sitemap.xml'));
+});
+
+app.get('/robots.txt', (req, res) => {
+  res.contentType('text/plain');
+  res.sendFile(path.join(process.cwd(), 'public/robots.txt'));
+});
+
 app.use('/public', express.static('public'));
 app.use('/assets', express.static('client/src/assets'));
 
