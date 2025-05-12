@@ -126,24 +126,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   apiRouter.post("/reservations", async (req: Request, res: Response) => {
     try {
-      const validatedData = insertReservationSchema.parse(req.body);
+      // Extract data for additional tables
+      const { additionalTableIds, ...requestData } = req.body;
       
-      // Check if table exists
-      const table = await storage.getTable(validatedData.tableId);
-      if (!table) {
-        return res.status(400).json({ message: "Selected table does not exist" });
+      // Validate primary table data
+      const validatedData = insertReservationSchema.parse(requestData);
+      
+      // Check if primary table exists
+      const primaryTable = await storage.getTable(validatedData.tableId);
+      if (!primaryTable) {
+        return res.status(400).json({ message: "Selected primary table does not exist" });
       }
       
-      // Check if table capacity is sufficient
-      if (validatedData.guests > table.capacity) {
+      // Process additional table IDs if provided
+      const additionalTables = [];
+      if (additionalTableIds && additionalTableIds.length > 0) {
+        // Parse additional table IDs from comma-separated string if needed
+        const tableIds = typeof additionalTableIds === 'string' 
+          ? additionalTableIds.split(',').map(id => parseInt(id.trim()))
+          : Array.isArray(additionalTableIds) 
+            ? additionalTableIds.map(id => parseInt(id))
+            : [];
+        
+        // Fetch all additional tables
+        for (const tableId of tableIds) {
+          if (isNaN(tableId)) continue;
+          
+          const table = await storage.getTable(tableId);
+          if (table) {
+            additionalTables.push(table);
+          }
+        }
+      }
+      
+      // Calculate total capacity across all tables
+      const totalTables = [primaryTable, ...additionalTables];
+      const totalCapacity = totalTables.reduce((sum, table) => sum + table.capacity, 0);
+      
+      // Check if combined table capacity is sufficient
+      if (validatedData.guests > totalCapacity) {
         return res.status(400).json({ 
-          message: `Table capacity (${table.capacity}) is not sufficient for ${validatedData.guests} guests` 
+          message: `Combined table capacity (${totalCapacity}) is not sufficient for ${validatedData.guests} guests` 
         });
       }
       
-      // Check if table is already reserved at the specified time
+      // Check if any selected tables are already reserved at the specified time
       const dateReservations = await storage.getReservationsByDate(validatedData.date);
-      const tableReserved = dateReservations.some(
+      
+      // Check primary table
+      let reservedTableNames: string[] = [];
+      
+      const isPrimaryTableReserved = dateReservations.some(
         reservation => 
           reservation.tableId === validatedData.tableId && 
           reservation.time === validatedData.time &&
@@ -152,24 +185,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
            reservation.status === "seated")
       );
       
-      if (tableReserved) {
-        return res.status(400).json({ message: "Table is already reserved at this time" });
+      if (isPrimaryTableReserved) {
+        reservedTableNames.push(primaryTable.name);
       }
       
-      // Create the reservation
-      const newReservation = await storage.createReservation(validatedData);
+      // Check additional tables
+      for (const table of additionalTables) {
+        const isReserved = dateReservations.some(
+          reservation => 
+            reservation.tableId === table.id && 
+            reservation.time === validatedData.time &&
+            (reservation.status === "pending" || 
+             reservation.status === "confirmed" || 
+             reservation.status === "seated")
+        );
+        
+        if (isReserved) {
+          reservedTableNames.push(table.name);
+        }
+      }
+      
+      if (reservedTableNames.length > 0) {
+        return res.status(400).json({ 
+          message: `The following tables are already reserved at this time: ${reservedTableNames.join(', ')}` 
+        });
+      }
+      
+      // Create the primary reservation
+      let reservationNotes = validatedData.specialRequests || '';
+      if (additionalTables.length > 0) {
+        reservationNotes += (reservationNotes ? ' ' : '') + 
+          `Additional tables: ${additionalTables.map(t => t.name).join(', ')}`;
+      }
+      
+      const newReservation = await storage.createReservation({
+        ...validatedData,
+        specialRequests: reservationNotes
+      });
+      
+      // Create additional reservations for each additional table
+      const additionalReservations = [];
+      for (const table of additionalTables) {
+        const additionalReservation = await storage.createReservation({
+          ...validatedData,
+          tableId: table.id,
+          notes: `Part of multi-table reservation #${newReservation.id}`
+        });
+        additionalReservations.push(additionalReservation);
+      }
       
       try {
         // Import email service and send confirmation email
         const { sendReservationConfirmation } = await import('./email');
-        const emailSent = await sendReservationConfirmation(newReservation, table.name, table.zone);
         
-        // Return the reservation with email status
+        // Get combined table information for the email
+        const allTableNames = totalTables.map(t => t.name).join(', ');
+        const uniqueZones = [...new Set(totalTables.map(t => t.zone).filter(Boolean))].join(', ');
+        
+        const emailSent = await sendReservationConfirmation(
+          newReservation, 
+          allTableNames,
+          uniqueZones
+        );
+        
+        // Return the reservation with email status and additional table info
         res.status(201).json({ 
           ...newReservation, 
           emailSent,
-          tableName: table.name,
-          tableZone: table.zone
+          tableName: allTableNames,
+          tableZone: uniqueZones,
+          additionalReservationIds: additionalReservations.map(r => r.id),
+          totalCapacity
         });
       } catch (emailError) {
         console.error("Email sending error:", emailError);
@@ -177,14 +263,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json({ 
           ...newReservation, 
           emailSent: false,
-          tableName: table.name,
-          tableZone: table.zone
+          tableName: totalTables.map(t => t.name).join(', '),
+          tableZone: [...new Set(totalTables.map(t => t.zone).filter(Boolean))].join(', '),
+          additionalReservationIds: additionalReservations.map(r => r.id),
+          totalCapacity
         });
       }
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid reservation data", errors: error.errors });
       }
+      console.error("Reservation error:", error);
       res.status(500).json({ message: "Failed to create reservation" });
     }
   });

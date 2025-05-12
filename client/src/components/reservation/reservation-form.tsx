@@ -31,10 +31,12 @@ interface ReservationFormProps {
   setSelectedDate: (date: string) => void;
   selectedTime: string;
   setSelectedTime: (time: string) => void;
-  selectedTable: TableWithStatus | null;
+  selectedTables: TableWithStatus[];
+  totalCapacity: number;
   isLoading: boolean;
   showReserveButton?: boolean;
   onReservationSuccess?: (reservation: any) => void;
+  onGuestCountChange?: (count: number) => void;
 }
 
 export default function ReservationForm({
@@ -42,10 +44,12 @@ export default function ReservationForm({
   setSelectedDate,
   selectedTime,
   setSelectedTime,
-  selectedTable,
+  selectedTables,
+  totalCapacity,
   isLoading,
   showReserveButton = true,
   onReservationSuccess,
+  onGuestCountChange,
 }: ReservationFormProps) {
   const { toast } = useToast();
   
@@ -60,14 +64,29 @@ export default function ReservationForm({
       time: selectedTime,
       guests: 2,
       specialRequests: "",
-      tableId: selectedTable?.id || 0,
+      tableId: selectedTables.length > 0 ? selectedTables[0].id : 0, // Primary table for the reservation
     },
   });
   
   // Create reservation mutation
   const createReservation = useMutation({
     mutationFn: async (data: ReservationFormValues) => {
-      const response = await apiRequest("POST", "/api/reservations", data);
+      // Get the primary table ID
+      const primaryTableId = selectedTables.length > 0 ? selectedTables[0].id : 0;
+      
+      // Create a comma-separated string of additional table IDs
+      const additionalTableIds = selectedTables.length > 1 
+        ? selectedTables.slice(1).map(table => table.id).join(',') 
+        : '';
+      
+      // Include additional table IDs in the request
+      const reservationData = {
+        ...data,
+        tableId: primaryTableId,
+        additionalTableIds,
+      };
+      
+      const response = await apiRequest("POST", "/api/reservations", reservationData);
       return response.json();
     },
     onSuccess: (response) => {
@@ -78,8 +97,8 @@ export default function ReservationForm({
       toast({
         title: "Reservation Confirmed",
         description: emailSent 
-          ? "Your table has been reserved successfully! A confirmation email has been sent to your inbox."
-          : "Your table has been reserved successfully! However, we couldn't send a confirmation email at this time.",
+          ? "Your tables have been reserved successfully! A confirmation email has been sent to your inbox."
+          : "Your tables have been reserved successfully! However, we couldn't send a confirmation email at this time.",
       });
       
       // Reset form
@@ -87,6 +106,16 @@ export default function ReservationForm({
       
       // Call the success callback if provided
       if (onReservationSuccess) {
+        // Get table details for the confirmation
+        const tableNames = selectedTables.map(table => table.name).join(', ');
+        
+        // Get unique zones
+        const uniqueZonesSet = new Set<string>();
+        selectedTables.forEach(table => {
+          if (table.zone) uniqueZonesSet.add(table.zone);
+        });
+        const tableZones = Array.from(uniqueZonesSet).join(', ');
+        
         // Create reservation object with form data
         const reservationData = {
           ...response,
@@ -96,8 +125,10 @@ export default function ReservationForm({
           time: form.getValues("time"),
           guests: form.getValues("guests"),
           specialRequests: form.getValues("specialRequests"),
-          tableName: selectedTable?.name || "Unknown",
-          tableZone: selectedTable?.zone
+          tableName: tableNames,
+          tableZone: tableZones,
+          selectedTables: selectedTables,
+          totalCapacity: totalCapacity
         };
         
         onReservationSuccess(reservationData);
@@ -112,19 +143,45 @@ export default function ReservationForm({
     },
   });
   
-  // Update form when date, time or table changes
+  // Update form when date, time or tables change
   useEffect(() => {
     form.setValue("date", selectedDate);
     form.setValue("time", selectedTime);
-    form.setValue("tableId", selectedTable?.id || 0);
-  }, [selectedDate, selectedTime, selectedTable, form]);
+    
+    // Set tableId to the first selected table's ID if available
+    if (selectedTables.length > 0) {
+      form.setValue("tableId", selectedTables[0].id);
+    } else {
+      form.setValue("tableId", 0);
+    }
+  }, [selectedDate, selectedTime, selectedTables, form]);
+  
+  // Handle guest count changes and notify parent component
+  const handleGuestCountChange = (value: string) => {
+    const guestCount = parseInt(value);
+    form.setValue("guests", guestCount);
+    
+    // Notify parent component about the change
+    if (onGuestCountChange) {
+      onGuestCountChange(guestCount);
+    }
+  };
   
   // Handle form submission
   const onSubmit = (data: ReservationFormValues) => {
-    if (!selectedTable) {
+    if (selectedTables.length === 0) {
       toast({
         title: "Table Selection Required",
-        description: "Please select a table from the floor plan.",
+        description: "Please select at least one table from the floor plan.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (totalCapacity < data.guests) {
+      toast({
+        title: "Insufficient Capacity",
+        description: `Your selected tables can accommodate ${totalCapacity} guests, but you've requested seating for ${data.guests} guests. Please select additional tables.`,
         variant: "destructive",
       });
       return;
@@ -140,20 +197,6 @@ export default function ReservationForm({
     <div>
       <div className="flex flex-wrap justify-between items-center mb-6">
         <h3 className="font-heading text-2xl font-bold">Reservation Details</h3>
-        {/* <div className="flex items-center gap-2 mt-2 md:mt-0">
-          <div className="bg-success/20 text-success px-3 py-1 rounded-full text-sm font-medium flex items-center">
-            <span className="w-2 h-2 bg-success rounded-full mr-2"></span>
-            <span>Available</span>
-          </div>
-          <div className="bg-alert/20 text-alert px-3 py-1 rounded-full text-sm font-medium flex items-center">
-            <span className="w-2 h-2 bg-alert rounded-full mr-2"></span>
-            <span>Reserved</span>
-          </div>
-          <div className="bg-accent/20 text-accent px-3 py-1 rounded-full text-sm font-medium flex items-center">
-            <span className="w-2 h-2 bg-accent rounded-full mr-2"></span>
-            <span>Selected</span>
-          </div>
-        </div> */}
       </div>
       
       <Form {...form}>
@@ -208,7 +251,10 @@ export default function ReservationForm({
                 <FormItem>
                   <FormLabel>Number of Guests</FormLabel>
                   <Select
-                    onValueChange={(value) => field.onChange(parseInt(value))}
+                    onValueChange={(value) => {
+                      field.onChange(parseInt(value));
+                      handleGuestCountChange(value);
+                    }}
                     defaultValue={field.value.toString()}
                   >
                     <FormControl>
@@ -217,7 +263,7 @@ export default function ReservationForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((num) => (
                         <SelectItem key={num} value={num.toString()}>
                           {num} {num === 1 ? "Guest" : "Guests"}
                         </SelectItem>
@@ -296,12 +342,14 @@ export default function ReservationForm({
             <div className="flex items-center gap-2">
               <div className={`bg-white border rounded p-2 ${showReserveButton ? 'flex-1' : 'w-full'}`}>
                 <p className="text-sm font-medium">
-                  Selected Table: <span className="font-bold">
-                    {selectedTable ? selectedTable.name : "None"}
+                  Selected Tables: <span className="font-bold">
+                    {selectedTables.length > 0 
+                      ? `${selectedTables.length} (Capacity: ${totalCapacity})` 
+                      : "None"}
                   </span>
                 </p>
                 <p className="text-xs italic mt-1">
-                  Please select your preferred table from the floor plan below.
+                  Please select tables from the floor plan below to accommodate {form.getValues("guests")} guests.
                 </p>
               </div>
               
@@ -309,7 +357,7 @@ export default function ReservationForm({
                 <Button
                   type="submit"
                   className="bg-primary hover:bg-secondary text-white font-bold h-full"
-                  disabled={isLoading || createReservation.isPending}
+                  disabled={isLoading || createReservation.isPending || selectedTables.length === 0 || totalCapacity < form.getValues("guests")}
                 >
                   {createReservation.isPending ? "Processing..." : "Reserve"}
                 </Button>
@@ -334,10 +382,6 @@ export default function ReservationForm({
               </FormItem>
             )}
           />
-          
-          {/* <p className="text-xs text-center">
-            By reserving a table, you agree to our reservation policy.
-          </p> */}
         </form>
       </Form>
     </div>
