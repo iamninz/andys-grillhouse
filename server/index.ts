@@ -19,6 +19,15 @@ app.get('/robots.txt', (req, res) => {
   res.sendFile(path.join(process.cwd(), 'public/robots.txt'));
 });
 
+// Temporary routes for database downloads (REMOVE AFTER USE)
+app.get('/db-backup', (req, res) => {
+  res.download(path.join(process.cwd(), 'andys_grillhouse_backup.sql'));
+});
+
+app.get('/db-schema', (req, res) => {
+  res.download(path.join(process.cwd(), 'andys_grillhouse_schema.sql'));
+});
+
 app.use('/public', express.static('public'));
 app.use('/assets', express.static('client/src/assets'));
 
