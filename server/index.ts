@@ -24,6 +24,10 @@ app.get('/db-backup', (req, res) => {
   res.download(path.join(process.cwd(), 'andys_grillhouse_backup.sql'));
 });
 
+app.get('/db-backup-compatible', (req, res) => {
+  res.download(path.join(process.cwd(), 'andys_grillhouse_backup_compatible.sql'));
+});
+
 app.get('/db-schema', (req, res) => {
   res.download(path.join(process.cwd(), 'andys_grillhouse_schema.sql'));
 });
