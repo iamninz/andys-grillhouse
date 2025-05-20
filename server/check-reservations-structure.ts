@@ -28,6 +28,11 @@ async function checkReservationsStructure() {
     console.log('Reservations table structure:');
     console.table(columns);
     
+    // Get full description of table
+    const [tableDesc] = await pool.execute('DESCRIBE reservations');
+    console.log('\nFull table description:');
+    console.table(tableDesc);
+    
     // Get example data if available
     try {
       const [rows] = await pool.execute('SELECT * FROM reservations LIMIT 1');

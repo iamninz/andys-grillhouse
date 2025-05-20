@@ -69,6 +69,16 @@ async function migrateReservations() {
         const specialRequestsColumn = 'special_requests' in reservation ? 'special_requests' : 'specialrequests';
         const createdAtColumn = 'created_at' in reservation ? 'created_at' : 'createdat';
         
+        // Use SQL parameters to prevent injection and handle column names
+        const phone = reservation.phone || '';
+        const date = reservation.date || '2023-01-01';
+        const time = reservation.time || '18:00';
+        const guests = reservation[guestsColumn] || 1;
+        const tableId = reservation[tableIdColumn] || 1;
+        const specialRequests = reservation[specialRequestsColumn] || null;
+        const status = reservation.status || 'confirmed';
+        const createdAt = reservation[createdAtColumn] || new Date();
+        
         // Insert into MySQL
         await mysqlPool.execute(
           'INSERT INTO reservations (id, name, email, phone, date, time, guests, table_id, special_requests, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -76,14 +86,14 @@ async function migrateReservations() {
             reservation.id,
             reservation.name,
             reservation.email,
-            reservation.phone,
-            reservation.date,
-            reservation.time,
-            reservation[guestsColumn] || 1,
-            reservation[tableIdColumn] || 1,
-            reservation[specialRequestsColumn] || null,
-            reservation.status || 'confirmed',
-            reservation[createdAtColumn] || new Date()
+            phone,
+            date,
+            time,
+            guests,
+            tableId,
+            specialRequests,
+            status,
+            createdAt
           ]
         );
       }
