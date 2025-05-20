@@ -1,5 +1,4 @@
-import { db } from "./db";
-import { pool } from "./db";
+import { db, sessionStore } from "./unified-db";
 import { users, tables, reservations, menuCategories, menuItems } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { 
@@ -10,7 +9,6 @@ import {
   type MenuItem, type InsertMenuItem 
 } from "@shared/schema";
 import session from "express-session";
-import connectPg from "connect-pg-simple";
 
 export interface IStorage {
   // Session store for authentication
@@ -54,12 +52,8 @@ export class DatabaseStorage implements IStorage {
   sessionStore: session.Store;
 
   constructor() {
-    const PostgresStore = connectPg(session);
-    this.sessionStore = new PostgresStore({
-      pool,
-      tableName: 'session',
-      createTableIfMissing: true,
-    });
+    // Use the session store from unified-db that works with both PostgreSQL and MySQL
+    this.sessionStore = sessionStore;
   }
 
   // User operations
