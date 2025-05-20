@@ -88,17 +88,50 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateTable(id: number, tableUpdate: Partial<InsertTable>): Promise<Table | undefined> {
-    const result = await db
-      .update(tables)
-      .set(tableUpdate)
-      .where(eq(tables.id, id))
-      .returning();
-    return result[0];
+    try {
+      // MySQL and PostgreSQL handle this differently
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        // For MySQL, we update then fetch separately
+        await db.update(tables).set(tableUpdate).where(eq(tables.id, id));
+        // Then get the updated table
+        return this.getTable(id);
+      } else {
+        // PostgreSQL can use returning()
+        const result = await db
+          .update(tables)
+          .set(tableUpdate)
+          .where(eq(tables.id, id))
+          .returning();
+        return result[0];
+      }
+    } catch (error) {
+      console.error('Error updating table:', error);
+      return undefined;
+    }
   }
 
   async deleteTable(id: number): Promise<boolean> {
-    const result = await db.delete(tables).where(eq(tables.id, id)).returning();
-    return result.length > 0;
+    try {
+      // First check if table exists
+      const table = await this.getTable(id);
+      if (!table) {
+        return false;
+      }
+      
+      // MySQL and PostgreSQL handle this differently
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        const result = await db.delete(tables).where(eq(tables.id, id));
+        // MySQL returns affectedRows property
+        return result[0] && result[0].affectedRows > 0;
+      } else {
+        // PostgreSQL can use returning()
+        const result = await db.delete(tables).where(eq(tables.id, id)).returning();
+        return result.length > 0;
+      }
+    } catch (error) {
+      console.error('Error deleting table:', error);
+      return false;
+    }
   }
 
   // Reservation operations
