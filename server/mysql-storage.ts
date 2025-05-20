@@ -148,8 +148,20 @@ export class MySQLStorage implements IStorage {
   }
 
   async deleteReservation(id: number): Promise<boolean> {
-    const result = await db.delete(reservations).where(eq(reservations.id, id));
-    return result[0].affectedRows > 0;
+    try {
+      // First check if the reservation exists
+      const reservation = await this.getReservation(id);
+      if (!reservation) {
+        return false;
+      }
+      
+      // Then delete it
+      const result = await db.delete(reservations).where(eq(reservations.id, id));
+      return result[0].affectedRows > 0;
+    } catch (error) {
+      console.error('Error deleting reservation:', error);
+      return false;
+    }
   }
 
   // Menu category operations
