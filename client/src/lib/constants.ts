@@ -15,8 +15,8 @@ export const RESTAURANT_INFO = {
     sunday: "12:00 PM - 9:00 PM"
   },
   social: {
-    facebook: "https://facebook.com/andysgrillhouse",
-    instagram: "https://instagram.com/andysgrillhouse",
+    facebook: "https://www.facebook.com/andysgrillhouseseddon",
+    instagram: "https://www.instagram.com/agh_seddon/",
     twitter: "https://twitter.com/andysgrillhouse",
     yelp: "https://yelp.com/andysgrillhouse"
   },

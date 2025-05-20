@@ -31,12 +31,12 @@ export default function Footer() {
               <a href={RESTAURANT_INFO.social.instagram} className="text-primary hover:text-secondary transition duration-300" aria-label="Instagram">
                 <Instagram />
               </a>
-              <a href={RESTAURANT_INFO.social.twitter} className="text-primary hover:text-secondary transition duration-300" aria-label="Twitter">
+              {/* <a href={RESTAURANT_INFO.social.twitter} className="text-primary hover:text-secondary transition duration-300" aria-label="Twitter">
                 <Twitter />
               </a>
               <a href={RESTAURANT_INFO.social.yelp} className="text-primary hover:text-secondary transition duration-300" aria-label="Yelp">
                 <Globe />
-              </a>
+              </a> */}
             </div>
           </div>
           
