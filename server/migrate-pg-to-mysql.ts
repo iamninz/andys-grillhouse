@@ -162,6 +162,11 @@ async function migratePgToMySql() {
         for (const item of items) {
           console.log(`Migrating menu item: ${item.name}`);
           
+          // Handle field name differences and prevent undefined values
+          const categoryId = item.categoryId || item.category_id || 1;
+          const imageUrl = item.image || item.image_url || null;
+          const isSpecial = item.isSpecial || item.is_special || false;
+          
           await mysqlPool.execute(
             'INSERT INTO menu_items (id, name, description, price, category_id, image_url, is_special) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
@@ -169,9 +174,9 @@ async function migratePgToMySql() {
               item.name, 
               item.description, 
               item.price, 
-              item.categoryId || item.category_id, 
-              item.image || item.image_url || null, 
-              item.isSpecial || item.is_special || false
+              categoryId, 
+              imageUrl, 
+              isSpecial ? 1 : 0  // Convert boolean to 1/0 for MySQL
             ]
           );
         }
