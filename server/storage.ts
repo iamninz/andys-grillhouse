@@ -134,8 +134,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteReservation(id: number): Promise<boolean> {
-    const result = await db.delete(reservations).where(eq(reservations.id, id)).returning();
-    return result.length > 0;
+    try {
+      // First check if reservation exists
+      const reservation = await this.getReservation(id);
+      if (!reservation) {
+        return false;
+      }
+      
+      // MySQL and PostgreSQL handle this differently
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        const result = await db.delete(reservations).where(eq(reservations.id, id));
+        // MySQL returns affectedRows property
+        return result[0] && result[0].affectedRows > 0;
+      } else {
+        // PostgreSQL can use returning()
+        const result = await db.delete(reservations).where(eq(reservations.id, id)).returning();
+        return result.length > 0;
+      }
+    } catch (error) {
+      console.error('Error deleting reservation:', error);
+      return false;
+    }
   }
 
   // Menu category operations
