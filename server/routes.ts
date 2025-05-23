@@ -171,7 +171,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if the date is blocked
+      console.log("Checking if date is blocked:", validatedData.date);
       const isBlocked = await storage.isDateBlocked(validatedData.date);
+      console.log("Date blocked result:", isBlocked);
       if (isBlocked) {
         return res.status(400).json({ 
           message: "Reservations are not available on this date. Please select a different date." 
