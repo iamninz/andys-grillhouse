@@ -132,6 +132,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate primary table data
       const validatedData = insertReservationSchema.parse(requestData);
       
+      // Check if the date is blocked FIRST
+      console.log("Checking if date is blocked:", validatedData.date);
+      const dateBlocked = await storage.isDateBlocked(validatedData.date);
+      console.log("Date blocked result:", dateBlocked);
+      if (dateBlocked) {
+        return res.status(400).json({ 
+          message: "Reservations are not available on this date. Please select a different date." 
+        });
+      }
+      
       // Check if primary table exists
       const primaryTable = await storage.getTable(validatedData.tableId);
       if (!primaryTable) {
@@ -167,16 +177,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (validatedData.guests > totalCapacity) {
         return res.status(400).json({ 
           message: `Combined table capacity (${totalCapacity}) is not sufficient for ${validatedData.guests} guests` 
-        });
-      }
-      
-      // Check if the date is blocked
-      console.log("Checking if date is blocked:", validatedData.date);
-      const isBlocked = await storage.isDateBlocked(validatedData.date);
-      console.log("Date blocked result:", isBlocked);
-      if (isBlocked) {
-        return res.status(400).json({ 
-          message: "Reservations are not available on this date. Please select a different date." 
         });
       }
       
