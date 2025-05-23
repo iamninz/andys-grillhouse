@@ -466,7 +466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Blocked dates endpoints (admin only)
-  apiRouter.get("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
+  apiRouter.get("/blocked-dates", async (req: Request, res: Response) => {
     try {
       const blockedDates = await storage.getBlockedDates();
       res.json(blockedDates);
@@ -476,7 +476,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.post("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
+  apiRouter.post("/blocked-dates", async (req: Request, res: Response) => {
     try {
       const { date, reason } = req.body;
       console.log("Blocking date request:", { date, reason });
@@ -500,7 +500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.delete("/blocked-dates/:date", isAdmin, async (req: Request, res: Response) => {
+  apiRouter.delete("/blocked-dates/:date", async (req: Request, res: Response) => {
     try {
       const { date } = req.params;
       const success = await storage.unblockDate(date);
