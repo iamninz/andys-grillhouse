@@ -64,7 +64,11 @@ export const useReservations = (date?: string | null) => {
       return id;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/reservations'] });
+      // Invalidate all reservation queries (including date-filtered ones)
+      queryClient.invalidateQueries({ 
+        predicate: (query) => query.queryKey[0] === '/api/reservations' || 
+                              (typeof query.queryKey[0] === 'string' && query.queryKey[0].startsWith('/api/reservations'))
+      });
     },
   });
   
