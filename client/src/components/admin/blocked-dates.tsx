@@ -35,6 +35,10 @@ export default function BlockedDates() {
   const blockDateMutation = useMutation({
     mutationFn: async (data: { date: string; reason?: string }) => {
       const response = await apiRequest("POST", "/api/blocked-dates", data);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to block date');
+      }
       return response.json();
     },
     onSuccess: () => {
