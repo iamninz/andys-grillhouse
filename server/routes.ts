@@ -176,13 +176,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check primary table
       let reservedTableNames: string[] = [];
       
+      // Helper function to check if a reservation is still active (within 2-hour seating window)
+      const isReservationActive = (reservation: any) => {
+        if (reservation.status === 'completed' || reservation.status === 'cancelled') {
+          return false;
+        }
+        
+        // If reservation is seated, check if it's been more than 2 hours
+        if (reservation.status === 'seated') {
+          const reservationDateTime = new Date(`${reservation.date}T${reservation.time}`);
+          const now = new Date();
+          const twoHoursInMs = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
+          
+          // If more than 2 hours have passed since the reservation time, table is available
+          return (now.getTime() - reservationDateTime.getTime()) < twoHoursInMs;
+        }
+        
+        // For pending and confirmed reservations, they're active
+        return reservation.status === 'pending' || reservation.status === 'confirmed';
+      };
+
       const isPrimaryTableReserved = dateReservations.some(
         reservation => 
           reservation.tableId === validatedData.tableId && 
           reservation.time === validatedData.time &&
-          (reservation.status === "pending" || 
-           reservation.status === "confirmed" || 
-           reservation.status === "seated")
+          isReservationActive(reservation)
       );
       
       if (isPrimaryTableReserved) {
@@ -195,9 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           reservation => 
             reservation.tableId === table.id && 
             reservation.time === validatedData.time &&
-            (reservation.status === "pending" || 
-             reservation.status === "confirmed" || 
-             reservation.status === "seated")
+            isReservationActive(reservation)
         );
         
         if (isReserved) {
