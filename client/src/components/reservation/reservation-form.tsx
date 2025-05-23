@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { TIME_SLOTS } from "@/lib/constants";
@@ -52,6 +52,17 @@ export default function ReservationForm({
   onGuestCountChange,
 }: ReservationFormProps) {
   const { toast } = useToast();
+
+  // Check if a date is blocked
+  const checkBlockedDate = async (date: string) => {
+    try {
+      const response = await apiRequest("GET", `/api/blocked-dates/check/${date}`);
+      const result = await response.json();
+      return result.isBlocked;
+    } catch (error) {
+      return false;
+    }
+  };
   
   // Set up form with validation
   const form = useForm<ReservationFormValues>({
@@ -294,9 +305,22 @@ export default function ReservationForm({
                       type="date"
                       min={today}
                       {...field}
-                      onChange={(e) => {
+                      onChange={async (e) => {
+                        const newDate = e.target.value;
                         field.onChange(e);
-                        setSelectedDate(e.target.value);
+                        setSelectedDate(newDate);
+                        
+                        // Check if the selected date is blocked
+                        if (newDate) {
+                          const isBlocked = await checkBlockedDate(newDate);
+                          if (isBlocked) {
+                            toast({
+                              title: "Date Not Available",
+                              description: "This date is blocked for reservations. Please select a different date.",
+                              variant: "destructive",
+                            });
+                          }
+                        }
                       }}
                     />
                   </FormControl>
