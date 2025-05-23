@@ -26,13 +26,9 @@ export const RESTAURANT_INFO = {
   founderImage: "https://images.unsplash.com/photo-1500048993953-d23a436266cf?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80"
 };
 
-// Reservation time slots
+// Reservation time slots - 2 hour intervals from 12pm to 8:45pm
 export const TIME_SLOTS = [
-  "09:00", "09:30", "10:00", "10:30",
-  "11:00", "11:30", "12:00", "12:30",
-  "13:00", "13:30", "14:00", "14:30",
-  "17:00", "17:30", "18:00", "18:30", 
-  "19:00", "19:30", "20:00", "20:30", "21:00"
+  "12:00", "14:00", "16:00", "18:00", "20:45"
 ];
 
 // Reservation status options

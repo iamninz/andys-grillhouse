@@ -19,17 +19,17 @@ export interface FloorPlanDimensions {
 
 // Define reservation form values
 export const reservationFormSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().min(7, "Please enter a valid phone number"),
-  date: z.string().refine(val => {
+  name: z.string().min(1, "Name is required").min(2, "Name must be at least 2 characters"),
+  email: z.string().min(1, "Email is required").email("Please enter a valid email"),
+  phone: z.string().min(1, "Phone number is required").min(7, "Please enter a valid phone number"),
+  date: z.string().min(1, "Date is required").refine(val => {
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     return dateRegex.test(val);
-  }, "Please select a date"),
-  time: z.string(),
-  guests: z.number().min(1).max(10),
+  }, "Please select a valid date"),
+  time: z.string().min(1, "Time is required"),
+  guests: z.number().min(1, "Number of guests is required").max(10, "Maximum 10 guests allowed"),
   specialRequests: z.string().optional(),
-  tableId: z.number(),
+  tableId: z.number().min(1, "Please select a table"),
 });
 
 export type ReservationFormValues = z.infer<typeof reservationFormSchema>;
