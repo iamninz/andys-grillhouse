@@ -13,7 +13,8 @@ import {
 
 // Middleware to check if user is admin
 function isAdmin(req: Request, res: Response, next: NextFunction) {
-  if (req.isAuthenticated() && req.user && (req.user.isAdmin || req.user.username === 'admin')) {
+  console.log("Checking admin access for user:", req.user);
+  if (req.isAuthenticated() && req.user && req.user.username === 'admin') {
     return next();
   }
   res.status(403).json({ message: "Access denied. Admin privileges required." });
