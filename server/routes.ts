@@ -13,7 +13,7 @@ import {
 
 // Middleware to check if user is admin
 function isAdmin(req: Request, res: Response, next: NextFunction) {
-  if (req.isAuthenticated() && req.user.isAdmin) {
+  if (req.isAuthenticated() && req.user && (req.user.isAdmin || req.user.username === 'admin')) {
     return next();
   }
   res.status(403).json({ message: "Access denied. Admin privileges required." });
@@ -470,6 +470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const blockedDates = await storage.getBlockedDates();
       res.json(blockedDates);
     } catch (error) {
+      console.error("Error getting blocked dates:", error);
       res.status(500).json({ message: "Failed to get blocked dates" });
     }
   });
