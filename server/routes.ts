@@ -478,6 +478,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.post("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
     try {
       const { date, reason } = req.body;
+      console.log("Blocking date request:", { date, reason });
       
       if (!date) {
         return res.status(400).json({ message: "Date is required" });
@@ -490,8 +491,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const blockedDate = await storage.blockDate({ date, reason });
+      console.log("Successfully blocked date:", blockedDate);
       res.status(201).json(blockedDate);
     } catch (error) {
+      console.error("Error blocking date:", error);
       res.status(500).json({ message: "Failed to block date" });
     }
   });
