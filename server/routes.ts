@@ -464,6 +464,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Blocked dates endpoints (admin only)
+  apiRouter.get("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const blockedDates = await storage.getBlockedDates();
+      res.json(blockedDates);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get blocked dates" });
+    }
+  });
+
+  apiRouter.post("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { date, reason } = req.body;
+      
+      if (!date) {
+        return res.status(400).json({ message: "Date is required" });
+      }
+      
+      // Check if date is already blocked
+      const isBlocked = await storage.isDateBlocked(date);
+      if (isBlocked) {
+        return res.status(400).json({ message: "Date is already blocked" });
+      }
+      
+      const blockedDate = await storage.blockDate({ date, reason });
+      res.status(201).json(blockedDate);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to block date" });
+    }
+  });
+
+  apiRouter.delete("/blocked-dates/:date", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { date } = req.params;
+      const success = await storage.unblockDate(date);
+      
+      if (success) {
+        res.status(204).end();
+      } else {
+        res.status(404).json({ message: "Blocked date not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to unblock date" });
+    }
+  });
+
+  apiRouter.get("/blocked-dates/check/:date", async (req: Request, res: Response) => {
+    try {
+      const { date } = req.params;
+      const isBlocked = await storage.isDateBlocked(date);
+      res.json({ isBlocked });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check if date is blocked" });
+    }
+  });
+
   // Mount API routes
   app.use("/api", apiRouter);
 
