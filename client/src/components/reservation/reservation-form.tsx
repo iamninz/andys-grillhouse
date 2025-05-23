@@ -87,6 +87,12 @@ export default function ReservationForm({
       };
       
       const response = await apiRequest("POST", "/api/reservations", reservationData);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create reservation');
+      }
+      
       return response.json();
     },
     onSuccess: (response) => {
