@@ -13,8 +13,7 @@ import {
 
 // Middleware to check if user is admin
 function isAdmin(req: Request, res: Response, next: NextFunction) {
-  console.log("Checking admin access for user:", req.user);
-  if (req.isAuthenticated() && req.user && req.user.username === 'admin') {
+  if (req.isAuthenticated() && req.user && (req.user.isAdmin === true || req.user.username === 'admin')) {
     return next();
   }
   res.status(403).json({ message: "Access denied. Admin privileges required." });
@@ -466,7 +465,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Blocked dates endpoints (admin only)
-  apiRouter.get("/blocked-dates", async (req: Request, res: Response) => {
+  apiRouter.get("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
     try {
       const blockedDates = await storage.getBlockedDates();
       res.json(blockedDates);
@@ -476,7 +475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.post("/blocked-dates", async (req: Request, res: Response) => {
+  apiRouter.post("/blocked-dates", isAdmin, async (req: Request, res: Response) => {
     try {
       const { date, reason } = req.body;
       console.log("Blocking date request:", { date, reason });
@@ -500,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.delete("/blocked-dates/:date", async (req: Request, res: Response) => {
+  apiRouter.delete("/blocked-dates/:date", isAdmin, async (req: Request, res: Response) => {
     try {
       const { date } = req.params;
       const success = await storage.unblockDate(date);
