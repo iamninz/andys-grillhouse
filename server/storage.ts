@@ -1,12 +1,13 @@
 import { db, sessionStore } from "./unified-db";
-import { users, tables, reservations, menuCategories, menuItems } from "@shared/schema";
+import { users, tables, reservations, menuCategories, menuItems, blockedDates } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { 
   type User, type InsertUser,
   type Table, type InsertTable,
   type Reservation, type InsertReservation,
   type MenuCategory, type InsertMenuCategory,
-  type MenuItem, type InsertMenuItem 
+  type MenuItem, type InsertMenuItem,
+  type BlockedDate, type InsertBlockedDate
 } from "@shared/schema";
 import session from "express-session";
 
@@ -44,6 +45,12 @@ export interface IStorage {
   getMenuItemsByCategory(categoryId: number): Promise<MenuItem[]>;
   getMenuItem(id: number): Promise<MenuItem | undefined>;
   createMenuItem(item: InsertMenuItem): Promise<MenuItem>;
+  
+  // Blocked dates operations
+  getBlockedDates(): Promise<BlockedDate[]>;
+  isDateBlocked(date: string): Promise<boolean>;
+  blockDate(blockedDate: InsertBlockedDate): Promise<BlockedDate>;
+  unblockDate(date: string): Promise<boolean>;
 }
 
 // Database storage implementation
@@ -222,6 +229,31 @@ export class DatabaseStorage implements IStorage {
   async createMenuItem(insertItem: InsertMenuItem): Promise<MenuItem> {
     const result = await db.insert(menuItems).values(insertItem).returning();
     return result[0];
+  }
+
+  // Blocked dates operations
+  async getBlockedDates(): Promise<BlockedDate[]> {
+    return db.select().from(blockedDates).orderBy(desc(blockedDates.date));
+  }
+
+  async isDateBlocked(date: string): Promise<boolean> {
+    const result = await db.select().from(blockedDates).where(eq(blockedDates.date, date));
+    return result.length > 0;
+  }
+
+  async blockDate(insertBlockedDate: InsertBlockedDate): Promise<BlockedDate> {
+    const result = await db.insert(blockedDates).values(insertBlockedDate).returning();
+    return result[0];
+  }
+
+  async unblockDate(date: string): Promise<boolean> {
+    try {
+      const result = await db.delete(blockedDates).where(eq(blockedDates.date, date)).returning();
+      return result.length > 0;
+    } catch (error) {
+      console.error('Error unblocking date:', error);
+      return false;
+    }
   }
 }
 
