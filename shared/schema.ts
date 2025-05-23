@@ -121,3 +121,19 @@ export const menuItemsRelations = relations(menuItems, ({ one }) => ({
     references: [menuCategories.id],
   }),
 }));
+
+// Blocked dates schema - for admin to disable bookings on specific days
+export const blockedDates = pgTable("blocked_dates", {
+  id: serial("id").primaryKey(),
+  date: text("date").notNull().unique(), // YYYY-MM-DD format
+  reason: text("reason"), // Optional reason for blocking (holiday, maintenance, etc.)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertBlockedDateSchema = createInsertSchema(blockedDates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertBlockedDate = z.infer<typeof insertBlockedDateSchema>;
+export type BlockedDate = typeof blockedDates.$inferSelect;
