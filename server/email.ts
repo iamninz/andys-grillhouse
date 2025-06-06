@@ -127,8 +127,7 @@ export async function sendReservationConfirmation(reservation: Reservation, tabl
           <p style="margin: 5px 0;"><strong>Date:</strong> ${date}</p>
           <p style="margin: 5px 0;"><strong>Time:</strong> ${reservation.time}</p>
           <p style="margin: 5px 0;"><strong>Party Size:</strong> ${reservation.guests} people</p>
-          <p style="margin: 5px 0;"><strong>Table:</strong> ${tableName}</p>
-          ${tableZone ? `<p style="margin: 5px 0;"><strong>Location:</strong> ${tableZone}</p>` : ''}
+
           <p style="margin: 5px 0;"><strong>Special Requests:</strong> ${reservation.specialRequests || 'None'}</p>
         </div>
         
