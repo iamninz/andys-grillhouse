@@ -360,17 +360,6 @@ export default function ReservationForm({
               )}
             />
             
-            <div className="flex justify-end">
-              {showReserveButton && (
-                <Button
-                  type="submit"
-                  className="bg-primary hover:bg-secondary text-white font-bold px-8 py-3"
-                  disabled={isLoading || createReservation.isPending}
-                >
-                  {createReservation.isPending ? "Processing..." : "Reserve"}
-                </Button>
-              )}
-            </div>
           </div>
           
           <FormField
@@ -390,6 +379,18 @@ export default function ReservationForm({
               </FormItem>
             )}
           />
+
+          <div className="flex justify-end pt-6">
+            {showReserveButton && (
+              <Button
+                type="submit"
+                className="bg-primary hover:bg-secondary text-white font-bold px-8 py-3"
+                disabled={isLoading || createReservation.isPending}
+              >
+                {createReservation.isPending ? "Processing..." : "Reserve"}
+              </Button>
+            )}
+          </div>
         </form>
       </Form>
     </div>
