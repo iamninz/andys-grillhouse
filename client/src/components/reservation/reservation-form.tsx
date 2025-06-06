@@ -98,6 +98,9 @@ export default function ReservationForm({
       return response.json();
     },
     onSuccess: (response) => {
+      // Capture form data before reset
+      const formData = form.getValues();
+      
       // Check if email was sent successfully
       const emailSent = response.emailSent;
       
@@ -109,24 +112,26 @@ export default function ReservationForm({
           : "Your tables have been reserved successfully! However, we couldn't send a confirmation email at this time.",
       });
       
-      // Reset form
-      form.reset();
-      
       // Call the success callback if provided
       if (onReservationSuccess) {
-        // Create reservation object with form data and response
+        // Create reservation object with form data first, then merge response
         const reservationData = {
+          ...formData,
           ...response,
-          name: form.getValues("name"),
-          email: form.getValues("email"),
-          date: form.getValues("date"),
-          time: form.getValues("time"),
-          guests: form.getValues("guests"),
-          specialRequests: form.getValues("specialRequests"),
+          // Ensure form data takes precedence for display fields
+          name: formData.name,
+          email: formData.email,
+          date: formData.date,
+          time: formData.time,
+          guests: formData.guests,
+          specialRequests: formData.specialRequests,
         };
         
         onReservationSuccess(reservationData);
       }
+      
+      // Reset form after callback
+      form.reset();
     },
     onError: (error: any) => {
       toast({
