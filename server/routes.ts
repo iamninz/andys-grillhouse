@@ -142,10 +142,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check if primary table exists
-      const primaryTable = await storage.getTable(validatedData.tableId);
-      if (!primaryTable) {
-        return res.status(400).json({ message: "Selected primary table does not exist" });
+      // Auto-assign table based on guest count if no table specified
+      let primaryTable;
+      if (validatedData.tableId === 0) {
+        // Find available tables for the date/time
+        const dateReservations = await storage.getReservationsByDate(validatedData.date);
+        const allTables = await storage.getTables();
+        
+        // Filter out reserved tables at this time
+        const availableTables = allTables.filter(table => {
+          const isReserved = dateReservations.some(reservation => {
+            if (reservation.tableId !== table.id) return false;
+            if (reservation.time !== validatedData.time) return false;
+            
+            // Check if reservation is still active
+            if (reservation.status === 'completed' || reservation.status === 'cancelled') {
+              return false;
+            }
+            
+            if (reservation.status === 'seated') {
+              const reservationDateTime = new Date(`${reservation.date}T${reservation.time}`);
+              const now = new Date();
+              const twoHoursInMs = 2 * 60 * 60 * 1000;
+              return (now.getTime() - reservationDateTime.getTime()) < twoHoursInMs;
+            }
+            
+            return reservation.status === 'pending' || reservation.status === 'confirmed';
+          });
+          
+          return !isReserved && table.capacity >= validatedData.guests;
+        });
+        
+        if (availableTables.length === 0) {
+          return res.status(400).json({ 
+            message: "No tables available for the selected date and time. Please choose a different time slot." 
+          });
+        }
+        
+        // Select the best fitting table (smallest table that fits the party)
+        primaryTable = availableTables
+          .sort((a, b) => a.capacity - b.capacity)
+          .find(table => table.capacity >= validatedData.guests);
+          
+        validatedData.tableId = primaryTable.id;
+      } else {
+        // Check if specified table exists
+        primaryTable = await storage.getTable(validatedData.tableId);
+        if (!primaryTable) {
+          return res.status(400).json({ message: "Selected table does not exist" });
+        }
       }
       
       // Process additional table IDs if provided

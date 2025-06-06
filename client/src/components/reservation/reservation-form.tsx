@@ -82,19 +82,10 @@ export default function ReservationForm({
   // Create reservation mutation
   const createReservation = useMutation({
     mutationFn: async (data: ReservationFormValues) => {
-      // Get the primary table ID
-      const primaryTableId = selectedTables.length > 0 ? selectedTables[0].id : 0;
-      
-      // Create a comma-separated string of additional table IDs
-      const additionalTableIds = selectedTables.length > 1 
-        ? selectedTables.slice(1).map(table => table.id).join(',') 
-        : '';
-      
-      // Include additional table IDs in the request
+      // Simplified reservation data without table selection
       const reservationData = {
         ...data,
-        tableId: primaryTableId,
-        additionalTableIds,
+        tableId: 0, // System will assign an available table
       };
       
       const response = await apiRequest("POST", "/api/reservations", reservationData);
