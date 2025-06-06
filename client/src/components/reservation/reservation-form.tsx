@@ -360,25 +360,12 @@ export default function ReservationForm({
               )}
             />
             
-            <div className="flex items-center gap-2">
-              <div className={`bg-white border rounded p-2 ${showReserveButton ? 'flex-1' : 'w-full'}`}>
-                <p className="text-sm font-medium">
-                  Selected Tables: <span className="font-bold">
-                    {selectedTables.length > 0 
-                      ? `${selectedTables.length} (Capacity: ${totalCapacity})` 
-                      : "None"}
-                  </span>
-                </p>
-                <p className="text-xs italic mt-1">
-                  Please select tables from the floor plan below to accommodate {form.getValues("guests")} guests.
-                </p>
-              </div>
-              
+            <div className="flex justify-end">
               {showReserveButton && (
                 <Button
                   type="submit"
-                  className="bg-primary hover:bg-secondary text-white font-bold h-full"
-                  disabled={isLoading || createReservation.isPending || selectedTables.length === 0 || totalCapacity < form.getValues("guests")}
+                  className="bg-primary hover:bg-secondary text-white font-bold px-8 py-3"
+                  disabled={isLoading || createReservation.isPending}
                 >
                   {createReservation.isPending ? "Processing..." : "Reserve"}
                 </Button>

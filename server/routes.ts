@@ -184,6 +184,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .sort((a, b) => a.capacity - b.capacity)
           .find(table => table.capacity >= validatedData.guests);
           
+        if (!primaryTable) {
+          return res.status(400).json({ 
+            message: "No suitable table found for your party size. Please try a different time slot." 
+          });
+        }
+          
         validatedData.tableId = primaryTable.id;
       } else {
         // Check if specified table exists

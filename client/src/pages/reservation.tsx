@@ -51,14 +51,7 @@ export default function Reservation() {
           <p className="text-xl mb-8 text-white/90">
             Book your dining experience at Andy's Grillhouse
           </p>
-          <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 max-w-md mx-auto">
-            <h3 className="font-semibold text-lg mb-2">Your Selection</h3>
-            <div className="space-y-2 text-white/90">
-              <p>📅 {formattedDate}</p>
-              <p>🕐 {selectedTime}</p>
-              <p>👥 {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}</p>
-            </div>
-          </div>
+
         </div>
       </section>
 
