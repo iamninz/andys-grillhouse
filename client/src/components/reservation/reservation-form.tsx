@@ -163,6 +163,9 @@ export default function ReservationForm({
   
   // Handle form submission
   const onSubmit = (data: ReservationFormValues) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
+    
     // Simply submit the form - table assignment is handled by the backend
     createReservation.mutate(data);
   };
@@ -355,6 +358,12 @@ export default function ReservationForm({
                 type="submit"
                 className="bg-primary hover:bg-secondary text-white font-bold px-8 py-3"
                 disabled={isLoading || createReservation.isPending}
+                onClick={(e) => {
+                  console.log("Reserve button clicked");
+                  console.log("Form valid:", form.formState.isValid);
+                  console.log("Form errors:", form.formState.errors);
+                  console.log("Form values:", form.getValues());
+                }}
               >
                 {createReservation.isPending ? "Processing..." : "Reserve"}
               </Button>
