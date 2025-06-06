@@ -29,7 +29,7 @@ export const reservationFormSchema = z.object({
   time: z.string().min(1, "Time is required"),
   guests: z.number().min(1, "Number of guests is required").max(10, "Maximum 10 guests allowed"),
   specialRequests: z.string().optional(),
-  tableId: z.number().min(1, "Please select a table"),
+  tableId: z.number().min(0, "Table assignment error"),
 });
 
 export type ReservationFormValues = z.infer<typeof reservationFormSchema>;
