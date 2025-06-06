@@ -114,17 +114,7 @@ export default function ReservationForm({
       
       // Call the success callback if provided
       if (onReservationSuccess) {
-        // Get table details for the confirmation
-        const tableNames = selectedTables.map(table => table.name).join(', ');
-        
-        // Get unique zones
-        const uniqueZonesSet = new Set<string>();
-        selectedTables.forEach(table => {
-          if (table.zone) uniqueZonesSet.add(table.zone);
-        });
-        const tableZones = Array.from(uniqueZonesSet).join(', ');
-        
-        // Create reservation object with form data
+        // Create reservation object with form data and response
         const reservationData = {
           ...response,
           name: form.getValues("name"),
@@ -133,10 +123,6 @@ export default function ReservationForm({
           time: form.getValues("time"),
           guests: form.getValues("guests"),
           specialRequests: form.getValues("specialRequests"),
-          tableName: tableNames,
-          tableZone: tableZones,
-          selectedTables: selectedTables,
-          totalCapacity: totalCapacity
         };
         
         onReservationSuccess(reservationData);
