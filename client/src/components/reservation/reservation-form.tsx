@@ -163,24 +163,7 @@ export default function ReservationForm({
   
   // Handle form submission
   const onSubmit = (data: ReservationFormValues) => {
-    if (selectedTables.length === 0) {
-      toast({
-        title: "Table Selection Required",
-        description: "Please select at least one table from the floor plan.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (totalCapacity < data.guests) {
-      toast({
-        title: "Insufficient Capacity",
-        description: `Your selected tables can accommodate ${totalCapacity} guests, but you've requested seating for ${data.guests} guests. Please select additional tables.`,
-        variant: "destructive",
-      });
-      return;
-    }
-    
+    // Simply submit the form - table assignment is handled by the backend
     createReservation.mutate(data);
   };
   
