@@ -75,7 +75,7 @@ export default function ReservationForm({
       time: selectedTime,
       guests: 2,
       specialRequests: "",
-      tableId: selectedTables.length > 0 ? selectedTables[0].id : 0, // Primary table for the reservation
+      tableId: 0, // Will be assigned by the system
     },
   });
   

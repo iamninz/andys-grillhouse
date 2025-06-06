@@ -28,8 +28,8 @@ export const RESTAURANT_INFO = {
 
 // Reservation time slots
 export const TIME_SLOTS = [
-  "12:00", "14:00",
-  "16:00", "18:00", "20:00", "20:45"
+  "17:00", "17:30", "18:00", "18:30", 
+  "19:00", "19:30", "20:00", "20:45"
 ];
 
 // Reservation status options
