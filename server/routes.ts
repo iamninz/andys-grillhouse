@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return reservation.status === 'pending' || reservation.status === 'confirmed';
           });
           
-          return !isReserved && table.capacity >= validatedData.guests;
+          return !isReserved;
         });
         
         if (availableTables.length === 0) {
@@ -179,10 +179,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
         
-        // Select the best fitting table (smallest table that fits the party)
-        primaryTable = availableTables
-          .sort((a, b) => a.capacity - b.capacity)
-          .find(table => table.capacity >= validatedData.guests);
+        // Sort available tables by capacity (largest first for better utilization)
+        const sortedTables = availableTables.sort((a, b) => b.capacity - a.capacity);
+        
+        // Try to find a single table that fits the party
+        primaryTable = sortedTables.find(table => table.capacity >= validatedData.guests);
+        
+        // If no single table fits, use the largest available table
+        if (!primaryTable) {
+          primaryTable = sortedTables[0];
+        }
           
         if (!primaryTable) {
           return res.status(400).json({ 
