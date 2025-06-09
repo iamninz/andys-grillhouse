@@ -142,192 +142,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Auto-assign table based on guest count if no table specified
-      let primaryTable;
+      // Use a default table assignment (will be handled by restaurant staff)
       if (validatedData.tableId === 0) {
-        // Find available tables for the date/time
-        const dateReservations = await storage.getReservationsByDate(validatedData.date);
-        const allTables = await storage.getTables();
-        
-        // Filter out reserved tables at this time
-        const availableTables = allTables.filter(table => {
-          const isReserved = dateReservations.some(reservation => {
-            if (reservation.tableId !== table.id) return false;
-            if (reservation.time !== validatedData.time) return false;
-            
-            // Check if reservation is still active
-            if (reservation.status === 'completed' || reservation.status === 'cancelled') {
-              return false;
-            }
-            
-            if (reservation.status === 'seated') {
-              const reservationDateTime = new Date(`${reservation.date}T${reservation.time}`);
-              const now = new Date();
-              const twoHoursInMs = 2 * 60 * 60 * 1000;
-              return (now.getTime() - reservationDateTime.getTime()) < twoHoursInMs;
-            }
-            
-            return reservation.status === 'pending' || reservation.status === 'confirmed';
-          });
-          
-          return !isReserved;
-        });
-        
-        if (availableTables.length === 0) {
-          return res.status(400).json({ 
-            message: "No tables available for the selected date and time. Please choose a different time slot." 
-          });
-        }
-        
-        // Sort available tables by capacity (largest first for better utilization)
-        const sortedTables = availableTables.sort((a, b) => b.capacity - a.capacity);
-        
-        // Try to find a single table that fits the party
-        primaryTable = sortedTables.find(table => table.capacity >= validatedData.guests);
-        
-        // If no single table fits, use the largest available table
-        if (!primaryTable) {
-          primaryTable = sortedTables[0];
-        }
-          
-        if (!primaryTable) {
-          return res.status(400).json({ 
-            message: "No suitable table found for your party size. Please try a different time slot." 
-          });
-        }
-          
-        validatedData.tableId = primaryTable.id;
-      } else {
-        // Check if specified table exists
-        primaryTable = await storage.getTable(validatedData.tableId);
-        if (!primaryTable) {
-          return res.status(400).json({ message: "Selected table does not exist" });
+        // Get any table for the system (table assignment will be handled manually by staff)
+        const tables = await storage.getTables();
+        if (tables.length > 0) {
+          validatedData.tableId = tables[0].id; // Use first available table as placeholder
+        } else {
+          return res.status(400).json({ message: "No tables configured in system" });
         }
       }
       
-      // Process additional table IDs if provided
-      const additionalTables = [];
-      if (additionalTableIds && additionalTableIds.length > 0) {
-        // Parse additional table IDs from comma-separated string if needed
-        const tableIds = typeof additionalTableIds === 'string' 
-          ? additionalTableIds.split(',').map(id => parseInt(id.trim()))
-          : Array.isArray(additionalTableIds) 
-            ? additionalTableIds.map(id => parseInt(id))
-            : [];
-        
-        // Fetch all additional tables
-        for (const tableId of tableIds) {
-          if (isNaN(tableId)) continue;
-          
-          const table = await storage.getTable(tableId);
-          if (table) {
-            additionalTables.push(table);
-          }
-        }
-      }
+      // Create the reservation without complex table validation
+      const newReservation = await storage.createReservation(validatedData);
       
-      // Calculate total capacity across all tables
-      const totalTables = [primaryTable, ...additionalTables];
-      const totalCapacity = totalTables.reduce((sum, table) => sum + table.capacity, 0);
-      
-      // Check if combined table capacity is sufficient
-      if (validatedData.guests > totalCapacity) {
-        return res.status(400).json({ 
-          message: `Combined table capacity (${totalCapacity}) is not sufficient for ${validatedData.guests} guests` 
-        });
-      }
-      
-      // Check if any selected tables are already reserved at the specified time
-      const dateReservations = await storage.getReservationsByDate(validatedData.date);
-      
-      // Check primary table
-      let reservedTableNames: string[] = [];
-      
-      // Helper function to check if a reservation is still active (within 2-hour seating window)
-      const isReservationActive = (reservation: any) => {
-        if (reservation.status === 'completed' || reservation.status === 'cancelled') {
-          return false;
-        }
-        
-        // If reservation is seated, check if it's been more than 2 hours
-        if (reservation.status === 'seated') {
-          const reservationDateTime = new Date(`${reservation.date}T${reservation.time}`);
-          const now = new Date();
-          const twoHoursInMs = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
-          
-          // If more than 2 hours have passed since the reservation time, table is available
-          return (now.getTime() - reservationDateTime.getTime()) < twoHoursInMs;
-        }
-        
-        // For pending and confirmed reservations, they're active
-        return reservation.status === 'pending' || reservation.status === 'confirmed';
-      };
-
-      const isPrimaryTableReserved = dateReservations.some(
-        reservation => 
-          reservation.tableId === validatedData.tableId && 
-          reservation.time === validatedData.time &&
-          isReservationActive(reservation)
-      );
-      
-      if (isPrimaryTableReserved) {
-        reservedTableNames.push(primaryTable.name);
-      }
-      
-      // Check additional tables
-      for (const table of additionalTables) {
-        const isReserved = dateReservations.some(
-          reservation => 
-            reservation.tableId === table.id && 
-            reservation.time === validatedData.time &&
-            isReservationActive(reservation)
-        );
-        
-        if (isReserved) {
-          reservedTableNames.push(table.name);
-        }
-      }
-      
-      if (reservedTableNames.length > 0) {
-        return res.status(400).json({ 
-          message: `The following tables are already reserved at this time: ${reservedTableNames.join(', ')}` 
-        });
-      }
-      
-      // Create the primary reservation
-      let reservationNotes = validatedData.specialRequests || '';
-      if (additionalTables.length > 0) {
-        reservationNotes += (reservationNotes ? ' ' : '') + 
-          `Additional tables: ${additionalTables.map(t => t.name).join(', ')}`;
-      }
-      
-      const newReservation = await storage.createReservation({
-        ...validatedData,
-        specialRequests: reservationNotes
-      });
-      
-      // Create additional reservations for each additional table
-      const additionalReservations = [];
-      for (const table of additionalTables) {
-        const additionalReservation = await storage.createReservation({
-          ...validatedData,
-          tableId: table.id,
-          specialRequests: `Part of multi-table reservation #${newReservation.id}`
-        });
-        additionalReservations.push(additionalReservation);
-      }
-      
-      // Get combined table information for the email
-      const allTableNames = totalTables.map(t => t.name).join(', ');
-      
-      // Get unique zones manually
-      const uniqueZonesArray: string[] = [];
-      totalTables.forEach(t => {
-        if (t.zone && !uniqueZonesArray.includes(t.zone)) {
-          uniqueZonesArray.push(t.zone);
-        }
-      });
-      const uniqueZones = uniqueZonesArray.join(', ');
+      // Get table information for email (optional)
+      const table = await storage.getTable(validatedData.tableId);
+      const tableName = table ? table.name : 'TBD';
+      const tableZone = table ? table.zone : undefined;
       
       try {
         // Import email service and send confirmation email
@@ -335,19 +167,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const emailSent = await sendReservationConfirmation(
           newReservation, 
-          allTableNames,
-          uniqueZones
+          tableName,
+          tableZone
         );
         
-        // Return the reservation with email status and additional table info
+        // Return the reservation with email status
         res.status(201).json({ 
           ...newReservation, 
           emailSent,
-          tableName: allTableNames,
-          tableZone: uniqueZones,
-          additionalReservationIds: additionalReservations.map(r => r.id),
-          totalCapacity,
-          // Make sure we specifically include the correct guest count
+          tableName,
+          tableZone,
+          additionalReservationIds: [],
+          totalCapacity: table ? table.capacity : 0,
           guests: validatedData.guests
         });
       } catch (emailError) {
@@ -356,11 +187,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json({ 
           ...newReservation, 
           emailSent: false,
-          tableName: totalTables.map(t => t.name).join(', '),
-          tableZone: uniqueZones,
-          additionalReservationIds: additionalReservations.map(r => r.id),
-          totalCapacity,
-          // Make sure we specifically include the correct guest count
+          tableName,
+          tableZone,
+          additionalReservationIds: [],
+          totalCapacity: table ? table.capacity : 0,
           guests: validatedData.guests
         });
       }
