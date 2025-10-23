@@ -1,0 +1,138 @@
+# Andy's Grillhouse Restaurant Management System
+
+## Overview
+
+Andy's Grillhouse is a full-stack restaurant management application that handles table reservations, floor plan management, and customer engagement. The system is designed as a modern web application with a React frontend and Express.js backend, supporting both PostgreSQL and MySQL databases for flexible deployment options.
+
+The application serves a real restaurant located at 105 Victoria Street, Seddon, VIC 3011, with features tailored for managing reservations, table layouts, menu items, and customer communications.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+The frontend is built with **React** using **TypeScript** and follows a component-based architecture:
+
+- **UI Framework**: React with TypeScript for type safety
+- **Styling**: Tailwind CSS with custom color scheme matching Andy's Grillhouse branding (deep red #7d0910, salmon #bc8379)
+- **Component Library**: Radix UI primitives wrapped with shadcn/ui components for consistent, accessible UI elements
+- **State Management**: TanStack Query (React Query) for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
+- **Form Handling**: React Hook Form with Zod validation for type-safe form validation
+
+**Design Decisions**:
+- Component library chosen for accessibility and customizability
+- TanStack Query selected to eliminate manual cache management and provide optimistic updates
+- Wouter chosen over React Router for smaller bundle size
+- Theme provider included but dark mode disabled per client preference
+
+### Backend Architecture
+
+The backend uses **Express.js** with a flexible database layer:
+
+- **Framework**: Express.js with TypeScript
+- **ORM**: Drizzle ORM for type-safe database queries
+- **Session Management**: Express-session with database-backed session stores
+- **Authentication**: Passport.js with local strategy using scrypt for password hashing
+- **Email**: Nodemailer with Gmail integration for reservation confirmations
+- **Build Tool**: Vite for frontend bundling, esbuild for backend
+
+**Key Features**:
+- Admin authentication system with protected routes
+- RESTful API endpoints for tables, reservations, menu items, and blocked dates
+- Session persistence across server restarts using database-backed sessions
+- Email notifications for reservation confirmations and customer inquiries
+
+**Database Abstraction Layer** (`server/unified-db.ts`):
+- Unified interface supporting both PostgreSQL and MySQL
+- Environment variable (`DATABASE_TYPE`) determines active database
+- Automatic session store configuration based on database type
+- Single codebase works with either database without code changes
+
+### Data Storage Solutions
+
+The application supports **dual database backends**:
+
+#### PostgreSQL (Default)
+- Uses Neon serverless PostgreSQL via WebSocket connections
+- Configured via `DATABASE_URL` environment variable
+- Default for Replit deployments
+- Uses `connect-pg-simple` for session storage
+
+#### MySQL (cPanel Alternative)
+- Supports traditional MySQL servers (typical for cPanel hosting)
+- Configured via individual environment variables (MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE)
+- Uses `express-mysql-session` for session storage
+- Migration scripts provided to transfer data from PostgreSQL to MySQL
+
+**Schema Structure** (identical across both databases):
+- **users**: Authentication with admin flags
+- **tables**: Restaurant floor plan with positions, shapes, zones, and capacity
+- **reservations**: Customer bookings with status tracking (pending, confirmed, seated, completed, cancelled)
+- **menuCategories**: Menu section organization
+- **menuItems**: Individual menu items with pricing and descriptions
+- **blockedDates**: Date blocking for closures or private events
+- **sessions**: Server-side session storage for authentication
+
+**Rationale**: Dual database support allows deployment on Replit (PostgreSQL) or traditional cPanel hosting (MySQL) without code changes.
+
+### Authentication and Authorization
+
+- **Strategy**: Local authentication using username/password
+- **Password Security**: Scrypt algorithm with random salts for hashing
+- **Session Management**: Server-side sessions stored in database
+- **Admin Protection**: Middleware checks for admin privileges on protected routes
+- **Session Duration**: 7-day cookie expiration with secure flag in production
+
+**Security Considerations**:
+- Passwords never stored in plaintext
+- Timing-safe comparison prevents timing attacks
+- Session secrets generated randomly if not provided
+- Trust proxy enabled for proper secure cookie handling behind reverse proxies
+
+### External Dependencies
+
+#### Third-Party Services
+
+**Email Service (SendGrid/Gmail)**:
+- Primary: SendGrid API for transactional emails
+- Fallback: Gmail SMTP via Nodemailer
+- Environment variables: `GMAIL_EMAIL`, `GMAIL_APP_PASSWORD`
+- Used for: Reservation confirmations, contact form submissions
+
+**Database Providers**:
+- Neon (PostgreSQL): Serverless PostgreSQL with WebSocket support
+- cPanel MySQL: Traditional MySQL hosting
+
+#### API Integrations
+
+**PHP API Bridge** (optional):
+- Allows hybrid Node.js/PHP deployment
+- PHP scripts in `php-api` folder can access MySQL directly
+- Node.js can call PHP endpoints instead of direct database access
+- Useful for legacy hosting environments requiring PHP
+
+**Frontend Dependencies**:
+- Radix UI: Accessible component primitives
+- TanStack Query: Server state management
+- React Hook Form: Form state and validation
+- Zod: Runtime type validation
+- Wouter: Client-side routing
+- Lucide React: Icon library
+
+**Backend Dependencies**:
+- Drizzle ORM: Type-safe database queries
+- Passport.js: Authentication middleware
+- Express-session: Session management
+- Nodemailer: Email delivery
+- mysql2: MySQL driver (when using MySQL)
+- @neondatabase/serverless: PostgreSQL driver (when using PostgreSQL)
+
+**Build Tools**:
+- Vite: Frontend development and bundling
+- esbuild: Backend bundling for production
+- TypeScript: Type checking across entire stack
+- Tailwind CSS: Utility-first styling
