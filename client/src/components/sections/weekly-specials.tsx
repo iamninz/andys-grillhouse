@@ -42,14 +42,14 @@ const weeklySpecials = [
     price: "$30",
     description: "Choice of succulent pork or beef ribs"
   },
-  {
-    id: 5,
-    name: "Mussels All Day",
-    day: "Saturday",
-    image: musselsImg,
-    price: "$25",
-    description: "Fresh mussels served in a variety of styles"
-  },
+  // {
+  //   id: 5,
+  //   name: "Mussels All Day",
+  //   day: "Saturday",
+  //   image: musselsImg,
+  //   price: "$25",
+  //   description: "Fresh mussels served in a variety of styles"
+  // },
   {
     id: 6,
     name: "Roast of the Day",
