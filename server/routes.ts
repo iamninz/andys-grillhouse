@@ -171,6 +171,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           tableZone
         );
         
+        // Add subscriber to Mailchimp (non-blocking)
+        const { addSubscriberToMailchimp } = await import('./mailchimp');
+        
+        // Parse name into first and last name
+        const nameParts = validatedData.name.trim().split(' ');
+        const firstName = nameParts[0] || validatedData.name;
+        const lastName = nameParts.slice(1).join(' ') || '';
+        
+        // Add to Mailchimp asynchronously (don't wait for it)
+        addSubscriberToMailchimp(
+          validatedData.email,
+          firstName,
+          lastName,
+          validatedData.phone || ''
+        ).catch(error => {
+          console.error("Mailchimp error (non-critical):", error);
+        });
+        
         // Return the reservation with email status
         res.status(201).json({ 
           ...newReservation, 
