@@ -15,7 +15,7 @@ const weeklySpecials = [
     name: "Burger Night",
     day: "Tuesday",
     image: burgerNightImg,
-    price: "$18",
+    price: "$20",
     description: "Gourmet burgers with all the trimmings"
   },
   {
@@ -23,7 +23,7 @@ const weeklySpecials = [
     name: "Mixed Grill",
     day: "Wednesday",
     image: mixedGrillImg,
-    price: "$25",
+    price: "$30",
     description: "Selection of premium meats, all grilled to perfection"
   },
   {
@@ -39,7 +39,7 @@ const weeklySpecials = [
     name: "Rib Night",
     day: "Friday",
     image: ribNightImg,
-    price: "$30",
+    price: "$35",
     description: "Choice of succulent pork or beef ribs"
   },
   // {
@@ -52,7 +52,7 @@ const weeklySpecials = [
   // },
   {
     id: 6,
-    name: "Roast of the Day",
+    name: "Local Night",
     day: "Sunday",
     image: roastImg,
     price: "$25",
