@@ -31,7 +31,7 @@ const weeklySpecials = [
     name: "Steak Night",
     day: "Thursday",
     image: steakNightImg,
-    price: "$25",
+    price: "$29.90",
     description: "Premium cuts cooked exactly how you like it"
   },
   {
