@@ -55,7 +55,7 @@ const weeklySpecials = [
     name: "Local Night",
     day: "Sunday",
     image: roastImg,
-    price: "$25",
+    price: "15% discount",
     description: "Traditional Sunday roast with all the trimmings"
   }
 ];
