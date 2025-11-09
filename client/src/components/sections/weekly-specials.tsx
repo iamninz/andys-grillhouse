@@ -65,15 +65,15 @@ const getCurrentDayNumber = () => {
   const day = new Date().getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
   
   // Map JavaScript's day numbers to our weekly specials index
-  // Our array: 0 = Tuesday, 1 = Wednesday, ..., 5 = Sunday
+  // Our array: 0 = Tuesday, 1 = Wednesday, 2 = Thursday, 3 = Friday, 4 = Sunday
   const dayMapping: Record<number, number | null> = {
-    0: 5, // Sunday is at index 5
+    0: 4, // Sunday is at index 4
     1: null, // Monday - no special
     2: 0, // Tuesday is at index 0
     3: 1, // Wednesday is at index 1
     4: 2, // Thursday is at index 2
     5: 3, // Friday is at index 3
-    6: 4, // Saturday is at index 4
+    6: null, // Saturday - no special (commented out)
   };
   
   // If there's no special today, default to the first one
