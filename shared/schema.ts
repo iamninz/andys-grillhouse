@@ -141,9 +141,10 @@ export type BlockedDate = typeof blockedDates.$inferSelect;
 // Instagram posts schema - for managing Instagram feed display
 export const instagramPosts = pgTable("instagram_posts", {
   id: serial("id").primaryKey(),
-  imageUrl: text("image_url").notNull(),
+  imageUrl: text("image_url").notNull(), // Can be image or video URL
   permalink: text("permalink").notNull(),
   caption: text("caption").notNull(),
+  mediaType: text("media_type").notNull().default("image"), // "image" or "video"
   order: integer("order").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
