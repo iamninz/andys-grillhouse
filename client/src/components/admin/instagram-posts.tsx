@@ -13,6 +13,7 @@ export default function InstagramPostsManager() {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [isFetchingImage, setIsFetchingImage] = useState(false);
   const [formData, setFormData] = useState({
     imageUrl: "",
     permalink: "",
@@ -95,7 +96,34 @@ export default function InstagramPostsManager() {
   const handleCancel = () => {
     setEditingId(null);
     setIsAdding(false);
+    setIsFetchingImage(false);
     resetForm();
+  };
+
+  const handleFetchImage = async (postUrl: string) => {
+    if (!postUrl || !postUrl.includes('instagram.com')) {
+      return;
+    }
+
+    setIsFetchingImage(true);
+    try {
+      const response = await apiRequest("POST", "/api/instagram-posts/extract-image", { postUrl });
+      const data = await response.json();
+      
+      if (data.imageUrl) {
+        setFormData(prev => ({ ...prev, imageUrl: data.imageUrl }));
+        toast({ title: "Image URL extracted successfully!" });
+      }
+    } catch (error) {
+      console.error("Failed to extract image:", error);
+      toast({ 
+        title: "Could not extract image automatically", 
+        description: "Please paste the image URL manually below",
+        variant: "destructive" 
+      });
+    } finally {
+      setIsFetchingImage(false);
+    }
   };
 
   const handleDelete = (id: number) => {
@@ -160,12 +188,54 @@ export default function InstagramPostsManager() {
           <CardHeader>
             <CardTitle>{editingId ? "Edit Instagram Post" : "Add New Instagram Post"}</CardTitle>
             <CardDescription>
-              To get the image URL: right-click on an Instagram image → "Copy Image Address"
+              Paste the Instagram post URL below and we'll automatically fetch the image
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="imageUrl">Image URL</Label>
+              <Label htmlFor="permalink">Instagram Post URL</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="permalink"
+                  type="url"
+                  placeholder="https://www.instagram.com/p/ABC123/"
+                  value={formData.permalink}
+                  onChange={(e) => {
+                    setFormData({ ...formData, permalink: e.target.value });
+                  }}
+                  data-testid="input-permalink"
+                  className="flex-1"
+                />
+                <Button
+                  type="button"
+                  onClick={() => handleFetchImage(formData.permalink)}
+                  disabled={!formData.permalink || isFetchingImage}
+                  variant="outline"
+                  data-testid="button-fetch-image"
+                >
+                  {isFetchingImage ? "Fetching..." : "Get Image"}
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500">
+                Example: https://www.instagram.com/p/ABC123/
+              </p>
+            </div>
+
+            {formData.imageUrl && (
+              <div className="space-y-2">
+                <Label>Image Preview</Label>
+                <div className="relative aspect-square w-48 overflow-hidden rounded-lg border">
+                  <img
+                    src={formData.imageUrl}
+                    alt="Preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="imageUrl">Image URL (Optional - auto-filled)</Label>
               <Input
                 id="imageUrl"
                 type="url"
@@ -174,18 +244,9 @@ export default function InstagramPostsManager() {
                 onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                 data-testid="input-image-url"
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="permalink">Post URL</Label>
-              <Input
-                id="permalink"
-                type="url"
-                placeholder="https://www.instagram.com/p/ABC123/"
-                value={formData.permalink}
-                onChange={(e) => setFormData({ ...formData, permalink: e.target.value })}
-                data-testid="input-permalink"
-              />
+              <p className="text-xs text-gray-500">
+                Click "Get Image" to auto-fill, or paste manually if needed
+              </p>
             </div>
 
             <div className="space-y-2">

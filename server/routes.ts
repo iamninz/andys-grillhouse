@@ -441,6 +441,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Instagram posts endpoints
+  // Extract image URL from Instagram post URL
+  apiRouter.post("/instagram-posts/extract-image", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const { postUrl } = req.body;
+      
+      if (!postUrl || typeof postUrl !== 'string') {
+        return res.status(400).json({ message: "Post URL is required" });
+      }
+
+      // Validate Instagram URL
+      if (!postUrl.includes('instagram.com')) {
+        return res.status(400).json({ message: "Invalid Instagram URL" });
+      }
+
+      // Try different approaches to get the image
+      let imageUrl: string | null = null;
+
+      try {
+        // Approach 1: Try the direct media URL format
+        const directUrl = postUrl.replace(/\/$/, '') + '/media/?size=l';
+        const directResponse = await fetch(directUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+          },
+          redirect: 'follow'
+        });
+
+        if (directResponse.ok && directResponse.headers.get('content-type')?.startsWith('image/')) {
+          imageUrl = directResponse.url;
+        }
+      } catch (err) {
+        console.log('Direct media URL approach failed:', err);
+      }
+
+      // Approach 2: Fetch the page and parse Open Graph image tag
+      if (!imageUrl) {
+        try {
+          const pageResponse = await fetch(postUrl, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
+
+          if (pageResponse.ok) {
+            const html = await pageResponse.text();
+            
+            // Look for og:image meta tag
+            const ogImageMatch = html.match(/<meta property="og:image" content="([^"]+)"/);
+            if (ogImageMatch && ogImageMatch[1]) {
+              imageUrl = ogImageMatch[1];
+            }
+            
+            // Fallback: Look for twitter:image
+            if (!imageUrl) {
+              const twitterImageMatch = html.match(/<meta name="twitter:image" content="([^"]+)"/);
+              if (twitterImageMatch && twitterImageMatch[1]) {
+                imageUrl = twitterImageMatch[1];
+              }
+            }
+          }
+        } catch (err) {
+          console.log('HTML parsing approach failed:', err);
+        }
+      }
+
+      if (imageUrl) {
+        res.json({ imageUrl });
+      } else {
+        res.status(404).json({ 
+          message: "Could not extract image from Instagram post. Please try copying the image URL manually or use a different post." 
+        });
+      }
+    } catch (error) {
+      console.error("Error extracting Instagram image:", error);
+      res.status(500).json({ message: "Failed to extract image from Instagram post" });
+    }
+  });
+
   apiRouter.get("/instagram-posts", async (req: Request, res: Response) => {
     try {
       const posts = await storage.getInstagramPosts();
