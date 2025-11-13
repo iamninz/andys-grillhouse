@@ -137,3 +137,22 @@ export const insertBlockedDateSchema = createInsertSchema(blockedDates).omit({
 
 export type InsertBlockedDate = z.infer<typeof insertBlockedDateSchema>;
 export type BlockedDate = typeof blockedDates.$inferSelect;
+
+// Instagram posts schema - for managing Instagram feed display
+export const instagramPosts = pgTable("instagram_posts", {
+  id: serial("id").primaryKey(),
+  imageUrl: text("image_url").notNull(),
+  permalink: text("permalink").notNull(),
+  caption: text("caption").notNull(),
+  order: integer("order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertInstagramPostSchema = createInsertSchema(instagramPosts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertInstagramPost = z.infer<typeof insertInstagramPostSchema>;
+export type InstagramPost = typeof instagramPosts.$inferSelect;

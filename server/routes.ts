@@ -8,7 +8,8 @@ import {
   insertTableSchema, 
   insertReservationSchema,
   insertMenuCategorySchema,
-  insertMenuItemSchema 
+  insertMenuItemSchema,
+  insertInstagramPostSchema
 } from "@shared/schema";
 
 // Middleware to check if user is admin
@@ -436,6 +437,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ isBlocked });
     } catch (error) {
       res.status(500).json({ message: "Failed to check if date is blocked" });
+    }
+  });
+
+  // Instagram posts endpoints
+  apiRouter.get("/instagram-posts", async (req: Request, res: Response) => {
+    try {
+      const posts = await storage.getInstagramPosts();
+      res.json(posts);
+    } catch (error) {
+      console.error("Error getting Instagram posts:", error);
+      res.status(500).json({ message: "Failed to get Instagram posts" });
+    }
+  });
+
+  apiRouter.get("/instagram-posts/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid post ID" });
+      }
+      const post = await storage.getInstagramPost(id);
+      if (!post) {
+        return res.status(404).json({ message: "Instagram post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      console.error("Error getting Instagram post:", error);
+      res.status(500).json({ message: "Failed to get Instagram post" });
+    }
+  });
+
+  apiRouter.post("/instagram-posts", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const validatedData = insertInstagramPostSchema.parse(req.body);
+      const newPost = await storage.createInstagramPost(validatedData);
+      res.status(201).json(newPost);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid post data", errors: error.errors });
+      }
+      console.error("Error creating Instagram post:", error);
+      res.status(500).json({ message: "Failed to create Instagram post" });
+    }
+  });
+
+  apiRouter.put("/instagram-posts/:id", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid post ID" });
+      }
+      const validatedData = insertInstagramPostSchema.partial().parse(req.body);
+      const updatedPost = await storage.updateInstagramPost(id, validatedData);
+      if (!updatedPost) {
+        return res.status(404).json({ message: "Instagram post not found" });
+      }
+      res.json(updatedPost);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid post data", errors: error.errors });
+      }
+      console.error("Error updating Instagram post:", error);
+      res.status(500).json({ message: "Failed to update Instagram post" });
+    }
+  });
+
+  apiRouter.delete("/instagram-posts/:id", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid post ID" });
+      }
+      const success = await storage.deleteInstagramPost(id);
+      if (!success) {
+        return res.status(404).json({ message: "Instagram post not found" });
+      }
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting Instagram post:", error);
+      res.status(500).json({ message: "Failed to delete Instagram post" });
     }
   });
 

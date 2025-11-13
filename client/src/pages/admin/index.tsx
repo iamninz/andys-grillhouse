@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import AdminTabs from "@/components/admin/admin-tabs";
 import ReservationsTable from "@/components/admin/reservations-table";
 import BlockedDates from "@/components/admin/blocked-dates";
+import InstagramPostsManager from "@/components/admin/instagram-posts";
 import { useReservations } from "@/hooks/use-reservations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -193,6 +194,11 @@ export default function Admin() {
           {/* Blocked Dates Tab Content */}
           {activeTab === "blocked-dates" && (
             <BlockedDates />
+          )}
+          
+          {/* Instagram Feed Tab Content */}
+          {activeTab === "instagram-feed" && (
+            <InstagramPostsManager />
           )}
           
           {/* Settings Tab Content */}

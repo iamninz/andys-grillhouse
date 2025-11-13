@@ -8,6 +8,7 @@ export default function AdminTabs({ activeTab, setActiveTab }: AdminTabsProps) {
     { id: "reservations", label: "Reservations" },
     { id: "table-editor", label: "Table Editor" },
     { id: "blocked-dates", label: "Blocked Dates" },
+    { id: "instagram-feed", label: "Instagram Feed" },
     { id: "settings", label: "Settings" }
   ];
   

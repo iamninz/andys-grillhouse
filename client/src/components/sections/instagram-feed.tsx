@@ -1,65 +1,73 @@
 import { Instagram } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { InstagramPost } from "@shared/schema";
 
 export default function InstagramFeed() {
-  // ============================================================================
-  // 📸 EASY INSTAGRAM FEED UPDATE INSTRUCTIONS
-  // ============================================================================
-  // 
-  // To update your Instagram feed with your latest posts:
-  // 
-  // 1. Go to https://www.instagram.com/agh_seddon/ on your computer
-  // 2. Click on a post you want to display
-  // 3. Right-click on the image and select "Copy Image Address" or "Copy Image URL"
-  // 4. Copy the post URL from your browser's address bar
-  // 5. Paste both URLs below in the appropriate fields
-  // 
-  // Repeat for up to 6 of your recent posts!
-  // ============================================================================
-
   const instagramHandle = "agh_seddon";
   const instagramUrl = `https://www.instagram.com/${instagramHandle}`;
   
-  // 👇 UPDATE YOUR POSTS HERE - Replace the URLs below with your actual Instagram posts
-  const instagramPosts = [
+  const { data: posts = [], isLoading } = useQuery<InstagramPost[]>({
+    queryKey: ["/api/instagram-posts"]
+  });
+
+  const fallbackPosts = [
     {
       id: 1,
-      // Replace with your image URL (right-click image → Copy Image Address)
       imageUrl: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&h=400&fit=crop",
-      // Replace with your post URL (e.g., https://www.instagram.com/p/ABC123/)
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Sizzling steaks on the grill"
+      permalink: instagramUrl,
+      caption: "Sizzling steaks on the grill",
+      order: 0,
+      isActive: true,
+      createdAt: new Date()
     },
     {
       id: 2,
       imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=400&fit=crop",
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Our famous BBQ ribs"
+      permalink: instagramUrl,
+      caption: "Our famous BBQ ribs",
+      order: 1,
+      isActive: true,
+      createdAt: new Date()
     },
     {
       id: 3,
       imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=400&fit=crop",
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Delicious burger night"
+      permalink: instagramUrl,
+      caption: "Delicious burger night",
+      order: 2,
+      isActive: true,
+      createdAt: new Date()
     },
     {
       id: 4,
       imageUrl: "https://images.unsplash.com/photo-1534938665420-4193effeacc4?w=400&h=400&fit=crop",
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Grilled salmon perfection"
+      permalink: instagramUrl,
+      caption: "Grilled salmon perfection",
+      order: 3,
+      isActive: true,
+      createdAt: new Date()
     },
     {
       id: 5,
       imageUrl: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=400&fit=crop",
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Sunday roast special"
+      permalink: instagramUrl,
+      caption: "Sunday roast special",
+      order: 4,
+      isActive: true,
+      createdAt: new Date()
     },
     {
       id: 6,
       imageUrl: "https://images.unsplash.com/photo-1558030006-450675393462?w=400&h=400&fit=crop",
-      permalink: "https://www.instagram.com/agh_seddon/",
-      caption: "Premium cuts cooked to perfection"
+      permalink: instagramUrl,
+      caption: "Premium cuts cooked to perfection",
+      order: 5,
+      isActive: true,
+      createdAt: new Date()
     }
   ];
+
+  const instagramPosts = posts.length > 0 ? posts : fallbackPosts;
 
   return (
     <div className="bg-white p-8 rounded-lg shadow-sm h-full">

@@ -1,13 +1,14 @@
 import { db, sessionStore } from "./unified-db";
-import { users, tables, reservations, menuCategories, menuItems, blockedDates } from "@shared/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { users, tables, reservations, menuCategories, menuItems, blockedDates, instagramPosts } from "@shared/schema";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { 
   type User, type InsertUser,
   type Table, type InsertTable,
   type Reservation, type InsertReservation,
   type MenuCategory, type InsertMenuCategory,
   type MenuItem, type InsertMenuItem,
-  type BlockedDate, type InsertBlockedDate
+  type BlockedDate, type InsertBlockedDate,
+  type InstagramPost, type InsertInstagramPost
 } from "@shared/schema";
 import session from "express-session";
 
@@ -51,6 +52,13 @@ export interface IStorage {
   isDateBlocked(date: string): Promise<boolean>;
   blockDate(blockedDate: InsertBlockedDate): Promise<BlockedDate>;
   unblockDate(date: string): Promise<boolean>;
+  
+  // Instagram posts operations
+  getInstagramPosts(): Promise<InstagramPost[]>;
+  getInstagramPost(id: number): Promise<InstagramPost | undefined>;
+  createInstagramPost(post: InsertInstagramPost): Promise<InstagramPost>;
+  updateInstagramPost(id: number, post: Partial<InsertInstagramPost>): Promise<InstagramPost | undefined>;
+  deleteInstagramPost(id: number): Promise<boolean>;
 }
 
 // Database storage implementation
@@ -252,6 +260,62 @@ export class DatabaseStorage implements IStorage {
       return result.length > 0;
     } catch (error) {
       console.error('Error unblocking date:', error);
+      return false;
+    }
+  }
+
+  // Instagram posts operations
+  async getInstagramPosts(): Promise<InstagramPost[]> {
+    return db.select().from(instagramPosts)
+      .where(eq(instagramPosts.isActive, true))
+      .orderBy(asc(instagramPosts.order));
+  }
+
+  async getInstagramPost(id: number): Promise<InstagramPost | undefined> {
+    const result = await db.select().from(instagramPosts).where(eq(instagramPosts.id, id));
+    return result[0];
+  }
+
+  async createInstagramPost(insertPost: InsertInstagramPost): Promise<InstagramPost> {
+    const result = await db.insert(instagramPosts).values(insertPost).returning();
+    return result[0];
+  }
+
+  async updateInstagramPost(id: number, postUpdate: Partial<InsertInstagramPost>): Promise<InstagramPost | undefined> {
+    try {
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        await db.update(instagramPosts).set(postUpdate).where(eq(instagramPosts.id, id));
+        return this.getInstagramPost(id);
+      } else {
+        const result = await db
+          .update(instagramPosts)
+          .set(postUpdate)
+          .where(eq(instagramPosts.id, id))
+          .returning();
+        return result[0];
+      }
+    } catch (error) {
+      console.error('Error updating Instagram post:', error);
+      return undefined;
+    }
+  }
+
+  async deleteInstagramPost(id: number): Promise<boolean> {
+    try {
+      const post = await this.getInstagramPost(id);
+      if (!post) {
+        return false;
+      }
+      
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        const result = await db.delete(instagramPosts).where(eq(instagramPosts.id, id));
+        return result[0] && result[0].affectedRows > 0;
+      } else {
+        const result = await db.delete(instagramPosts).where(eq(instagramPosts.id, id)).returning();
+        return result.length > 0;
+      }
+    } catch (error) {
+      console.error('Error deleting Instagram post:', error);
       return false;
     }
   }
