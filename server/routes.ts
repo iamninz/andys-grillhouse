@@ -498,20 +498,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Image not found" });
       }
 
-      // Verify content type is an image
+      // Verify content type is an image or video
       const contentType = imageResponse.headers.get('content-type') || '';
-      if (!contentType.startsWith('image/')) {
-        console.warn("Non-image content type rejected:", contentType);
-        return res.status(400).json({ message: "URL does not point to an image" });
+      if (!contentType.startsWith('image/') && !contentType.startsWith('video/')) {
+        console.warn("Non-media content type rejected:", contentType);
+        return res.status(400).json({ message: "URL does not point to an image or video" });
       }
 
-      // Get the image data
-      const imageBuffer = await imageResponse.arrayBuffer();
+      // Get the media data
+      const mediaBuffer = await imageResponse.arrayBuffer();
 
-      // Set appropriate headers and send the image
+      // Set appropriate headers and send the media
       res.setHeader('Content-Type', contentType);
       res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
-      res.send(Buffer.from(imageBuffer));
+      
+      // For videos, add additional headers to support streaming
+      if (contentType.startsWith('video/')) {
+        res.setHeader('Accept-Ranges', 'bytes');
+      }
+      
+      res.send(Buffer.from(mediaBuffer));
     } catch (error) {
       console.error("Error proxying Instagram image:", error);
       res.status(500).json({ message: "Failed to fetch image" });

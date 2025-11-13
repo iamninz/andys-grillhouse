@@ -24,6 +24,7 @@ export default function InstagramPostsManager() {
     imageUrl: "",
     permalink: "",
     caption: "",
+    mediaType: "image" as "image" | "video",
     order: 0,
     isActive: true
   });
@@ -75,6 +76,7 @@ export default function InstagramPostsManager() {
       imageUrl: "",
       permalink: "",
       caption: "",
+      mediaType: "image" as "image" | "video",
       order: posts.length,
       isActive: true
     });
@@ -86,6 +88,7 @@ export default function InstagramPostsManager() {
       imageUrl: post.imageUrl,
       permalink: post.permalink,
       caption: post.caption,
+      mediaType: (post.mediaType as "image" | "video") || "image",
       order: post.order,
       isActive: post.isActive
     });
@@ -117,14 +120,19 @@ export default function InstagramPostsManager() {
       const data = await response.json();
       
       if (data.imageUrl) {
-        setFormData(prev => ({ ...prev, imageUrl: data.imageUrl }));
-        toast({ title: "Image URL extracted successfully!" });
+        const mediaType = data.mediaType || "image";
+        setFormData(prev => ({ 
+          ...prev, 
+          imageUrl: data.imageUrl,
+          mediaType: mediaType as "image" | "video"
+        }));
+        toast({ title: `${mediaType === 'video' ? 'Video' : 'Image'} URL extracted successfully!` });
       }
     } catch (error) {
-      console.error("Failed to extract image:", error);
+      console.error("Failed to extract media:", error);
       toast({ 
-        title: "Could not extract image automatically", 
-        description: "Please paste the image URL manually below",
+        title: "Could not extract media automatically", 
+        description: "Please paste the media URL manually below",
         variant: "destructive" 
       });
     } finally {
@@ -194,7 +202,7 @@ export default function InstagramPostsManager() {
           <CardHeader>
             <CardTitle>{editingId ? "Edit Instagram Post" : "Add New Instagram Post"}</CardTitle>
             <CardDescription>
-              Paste the Instagram post URL below and we'll automatically fetch the image
+              Paste the Instagram post URL below and we'll automatically fetch the image or video
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -229,19 +237,29 @@ export default function InstagramPostsManager() {
 
             {formData.imageUrl && (
               <div className="space-y-2">
-                <Label>Image Preview</Label>
+                <Label>{formData.mediaType === 'video' ? 'Video' : 'Image'} Preview</Label>
                 <div className="relative aspect-square w-48 overflow-hidden rounded-lg border">
-                  <img
-                    src={getProxiedImageUrl(formData.imageUrl)}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
+                  {formData.mediaType === 'video' ? (
+                    <video
+                      src={getProxiedImageUrl(formData.imageUrl)}
+                      controls
+                      muted
+                      loop
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={getProxiedImageUrl(formData.imageUrl)}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="imageUrl">Image URL (Optional - auto-filled)</Label>
+              <Label htmlFor="imageUrl">Media URL (Optional - auto-filled)</Label>
               <Input
                 id="imageUrl"
                 type="url"
@@ -292,11 +310,21 @@ export default function InstagramPostsManager() {
             <Card key={post.id} className={!post.isActive ? "opacity-50" : ""}>
               <CardContent className="p-4">
                 <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
-                  <img
-                    src={getProxiedImageUrl(post.imageUrl)}
-                    alt={post.caption}
-                    className="w-full h-full object-cover"
-                  />
+                  {post.mediaType === 'video' ? (
+                    <video
+                      src={getProxiedImageUrl(post.imageUrl)}
+                      controls
+                      muted
+                      loop
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={getProxiedImageUrl(post.imageUrl)}
+                      alt={post.caption}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
                 <p className="text-sm text-gray-700 mb-3 line-clamp-2">{post.caption}</p>
                 <div className="flex gap-2 flex-wrap">

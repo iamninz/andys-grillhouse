@@ -26,6 +26,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Sizzling steaks on the grill",
+      mediaType: "image" as "image" | "video",
       order: 0,
       isActive: true,
       createdAt: new Date()
@@ -35,6 +36,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Our famous BBQ ribs",
+      mediaType: "image" as "image" | "video",
       order: 1,
       isActive: true,
       createdAt: new Date()
@@ -44,6 +46,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Delicious burger night",
+      mediaType: "image" as "image" | "video",
       order: 2,
       isActive: true,
       createdAt: new Date()
@@ -53,6 +56,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1534938665420-4193effeacc4?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Grilled salmon perfection",
+      mediaType: "image" as "image" | "video",
       order: 3,
       isActive: true,
       createdAt: new Date()
@@ -62,6 +66,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Sunday roast special",
+      mediaType: "image" as "image" | "video",
       order: 4,
       isActive: true,
       createdAt: new Date()
@@ -71,6 +76,7 @@ export default function InstagramFeed() {
       imageUrl: "https://images.unsplash.com/photo-1558030006-450675393462?w=400&h=400&fit=crop",
       permalink: instagramUrl,
       caption: "Premium cuts cooked to perfection",
+      mediaType: "image" as "image" | "video",
       order: 5,
       isActive: true,
       createdAt: new Date()
@@ -119,11 +125,23 @@ export default function InstagramFeed() {
             className="relative aspect-square overflow-hidden rounded-lg group cursor-pointer"
             data-testid={`instagram-post-${post.id}`}
           >
-            <img
-              src={getProxiedImageUrl(post.imageUrl)}
-              alt={post.caption}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-            />
+            {post.mediaType === 'video' ? (
+              <video
+                src={getProxiedImageUrl(post.imageUrl)}
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                onMouseEnter={(e) => e.currentTarget.play()}
+                onMouseLeave={(e) => e.currentTarget.pause()}
+              />
+            ) : (
+              <img
+                src={getProxiedImageUrl(post.imageUrl)}
+                alt={post.caption}
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+              />
+            )}
             {/* Overlay on hover */}
             <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
               <Instagram className="text-white h-8 w-8" />
