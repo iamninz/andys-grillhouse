@@ -83,11 +83,8 @@ export default function InstagramFeed() {
     }
   ];
 
-  // Filter for active posts and sort by order
-  const activePosts = posts
-    .filter(post => post.isActive)
-    .sort((a, b) => a.order - b.order)
-    .slice(0, 6); // Limit to 6 posts for the grid
+  // Active posts already filtered and sorted by latest (createdAt desc) from backend
+  const activePosts = posts.slice(0, 6); // Limit to 6 posts for the grid
   
   const instagramPosts = activePosts.length > 0 ? activePosts : fallbackPosts;
 

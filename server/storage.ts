@@ -268,7 +268,7 @@ export class DatabaseStorage implements IStorage {
   async getInstagramPosts(): Promise<InstagramPost[]> {
     return db.select().from(instagramPosts)
       .where(eq(instagramPosts.isActive, true))
-      .orderBy(asc(instagramPosts.order));
+      .orderBy(desc(instagramPosts.createdAt));
   }
 
   async getInstagramPost(id: number): Promise<InstagramPost | undefined> {
