@@ -9,6 +9,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Instagram, Plus, Trash2, Edit, Save, X, MoveUp, MoveDown } from "lucide-react";
 import type { InstagramPost } from "@shared/schema";
 
+// Helper function to proxy Instagram images through our server
+function getProxiedImageUrl(imageUrl: string): string {
+  if (!imageUrl) return "";
+  return `/api/instagram-image-proxy?url=${encodeURIComponent(imageUrl)}`;
+}
+
 export default function InstagramPostsManager() {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -226,7 +232,7 @@ export default function InstagramPostsManager() {
                 <Label>Image Preview</Label>
                 <div className="relative aspect-square w-48 overflow-hidden rounded-lg border">
                   <img
-                    src={formData.imageUrl}
+                    src={getProxiedImageUrl(formData.imageUrl)}
                     alt="Preview"
                     className="w-full h-full object-cover"
                   />
@@ -287,7 +293,7 @@ export default function InstagramPostsManager() {
               <CardContent className="p-4">
                 <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
                   <img
-                    src={post.imageUrl}
+                    src={getProxiedImageUrl(post.imageUrl)}
                     alt={post.caption}
                     className="w-full h-full object-cover"
                   />

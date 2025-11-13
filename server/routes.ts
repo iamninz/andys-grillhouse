@@ -441,6 +441,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Instagram posts endpoints
+  // Proxy endpoint to serve Instagram images (bypasses CORS)
+  // SECURITY: Only proxies Instagram CDN URLs to prevent SSRF attacks
+  apiRouter.get("/instagram-image-proxy", async (req: Request, res: Response) => {
+    try {
+      const imageUrl = req.query.url as string;
+      
+      if (!imageUrl) {
+        return res.status(400).json({ message: "Image URL is required" });
+      }
+
+      // SECURITY: Validate URL format and protocol
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(imageUrl);
+      } catch (error) {
+        console.warn("Invalid URL format attempted:", imageUrl);
+        return res.status(400).json({ message: "Invalid URL format" });
+      }
+
+      // SECURITY: Only allow HTTPS protocol
+      if (parsedUrl.protocol !== 'https:') {
+        console.warn("Non-HTTPS URL rejected:", imageUrl);
+        return res.status(403).json({ message: "Only HTTPS URLs are allowed" });
+      }
+
+      // SECURITY: Whitelist only Instagram CDN domains
+      const allowedDomains = [
+        'cdninstagram.com',
+        'fbcdn.net',
+        'scontent.cdninstagram.com',
+        'scontent-lax3-1.cdninstagram.com',
+        'scontent-syd2-1.cdninstagram.com',
+        // Add other Instagram CDN subdomains as needed
+      ];
+
+      const hostname = parsedUrl.hostname.toLowerCase();
+      const isAllowedDomain = allowedDomains.some(domain => 
+        hostname === domain || hostname.endsWith('.' + domain)
+      );
+
+      if (!isAllowedDomain) {
+        console.warn("Unauthorized domain rejected:", hostname, "from URL:", imageUrl);
+        return res.status(403).json({ message: "Only Instagram CDN URLs are allowed" });
+      }
+
+      // Fetch the image from Instagram with proper headers
+      const imageResponse = await fetch(imageUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Referer': 'https://www.instagram.com/',
+        }
+      });
+
+      if (!imageResponse.ok) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+
+      // Verify content type is an image
+      const contentType = imageResponse.headers.get('content-type') || '';
+      if (!contentType.startsWith('image/')) {
+        console.warn("Non-image content type rejected:", contentType);
+        return res.status(400).json({ message: "URL does not point to an image" });
+      }
+
+      // Get the image data
+      const imageBuffer = await imageResponse.arrayBuffer();
+
+      // Set appropriate headers and send the image
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      res.send(Buffer.from(imageBuffer));
+    } catch (error) {
+      console.error("Error proxying Instagram image:", error);
+      res.status(500).json({ message: "Failed to fetch image" });
+    }
+  });
+
   // Extract image URL from Instagram post URL
   apiRouter.post("/instagram-posts/extract-image", isAdmin, async (req: Request, res: Response) => {
     try {

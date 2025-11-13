@@ -2,6 +2,16 @@ import { Instagram } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { InstagramPost } from "@shared/schema";
 
+// Helper function to proxy Instagram images through our server
+function getProxiedImageUrl(imageUrl: string): string {
+  if (!imageUrl) return "";
+  // Only proxy Instagram CDN URLs, not Unsplash fallback images
+  if (imageUrl.includes('cdninstagram.com') || imageUrl.includes('fbcdn.net')) {
+    return `/api/instagram-image-proxy?url=${encodeURIComponent(imageUrl)}`;
+  }
+  return imageUrl;
+}
+
 export default function InstagramFeed() {
   const instagramHandle = "agh_seddon";
   const instagramUrl = `https://www.instagram.com/${instagramHandle}`;
@@ -110,7 +120,7 @@ export default function InstagramFeed() {
             data-testid={`instagram-post-${post.id}`}
           >
             <img
-              src={post.imageUrl}
+              src={getProxiedImageUrl(post.imageUrl)}
               alt={post.caption}
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
             />
