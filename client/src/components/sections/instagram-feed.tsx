@@ -1,47 +1,62 @@
 import { Instagram } from "lucide-react";
 
 export default function InstagramFeed() {
-  // Instagram handle - update this to your actual handle
+  // ============================================================================
+  // 📸 EASY INSTAGRAM FEED UPDATE INSTRUCTIONS
+  // ============================================================================
+  // 
+  // To update your Instagram feed with your latest posts:
+  // 
+  // 1. Go to https://www.instagram.com/agh_seddon/ on your computer
+  // 2. Click on a post you want to display
+  // 3. Right-click on the image and select "Copy Image Address" or "Copy Image URL"
+  // 4. Copy the post URL from your browser's address bar
+  // 5. Paste both URLs below in the appropriate fields
+  // 
+  // Repeat for up to 6 of your recent posts!
+  // ============================================================================
+
   const instagramHandle = "agh_seddon";
   const instagramUrl = `https://www.instagram.com/${instagramHandle}`;
   
-  // Placeholder posts - these will be replaced with actual Instagram API data when set up
-  // For now, using placeholder data that you can manually update
+  // 👇 UPDATE YOUR POSTS HERE - Replace the URLs below with your actual Instagram posts
   const instagramPosts = [
     {
       id: 1,
+      // Replace with your image URL (right-click image → Copy Image Address)
       imageUrl: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      // Replace with your post URL (e.g., https://www.instagram.com/p/ABC123/)
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Sizzling steaks on the grill"
     },
     {
       id: 2,
       imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Our famous BBQ ribs"
     },
     {
       id: 3,
       imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Delicious burger night"
     },
     {
       id: 4,
       imageUrl: "https://images.unsplash.com/photo-1534938665420-4193effeacc4?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Grilled salmon perfection"
     },
     {
       id: 5,
       imageUrl: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Sunday roast special"
     },
     {
       id: 6,
       imageUrl: "https://images.unsplash.com/photo-1558030006-450675393462?w=400&h=400&fit=crop",
-      permalink: instagramUrl,
+      permalink: "https://www.instagram.com/agh_seddon/",
       caption: "Premium cuts cooked to perfection"
     }
   ];
