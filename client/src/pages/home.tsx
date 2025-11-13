@@ -3,6 +3,7 @@ import Features from "@/components/sections/features";
 import About from "@/components/sections/about";
 import Contact from "@/components/sections/contact";
 import WeeklySpecials from "@/components/sections/weekly-specials";
+import InstagramFeed from "@/components/sections/instagram-feed";
 import grilledSalmonImg from "@/assets/grilled-salmon.jpg";
 
 export default function Home() {
@@ -109,7 +110,24 @@ export default function Home() {
         </div>
       </section>
       
-      <About />
+      {/* About Section */}
+      <section id="about" className="py-16 bg-neutral-light">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <About />
+          </div>
+        </div>
+      </section>
+      
+      {/* Instagram Feed Section */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <InstagramFeed />
+          </div>
+        </div>
+      </section>
+      
       <Contact />
     </>
   );

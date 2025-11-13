@@ -18,10 +18,8 @@ export default function About() {
   ];
   
   return (
-    <section id="about" className="py-16 bg-neutral-light">
-      <div className="container mx-auto px-4">
-        <div className="max-w-6xl mx-auto bg-white p-8 rounded-lg shadow-sm">
-          <div className="flex flex-wrap items-center">
+    <div id="about" className="bg-white p-8 rounded-lg shadow-sm h-full">
+      <div className="flex flex-wrap items-center">
             <div className="w-full lg:w-1/2 mb-8 lg:mb-0">
               <div className="lg:pr-12">
                 <h2 className="font-heading text-4xl font-bold mb-6 text-primary">About {RESTAURANT_INFO.name}</h2>
@@ -78,8 +76,6 @@ export default function About() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
