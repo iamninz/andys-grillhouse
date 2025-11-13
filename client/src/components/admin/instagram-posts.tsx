@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Instagram, Plus, Trash2, Edit, Save, X, MoveUp, MoveDown } from "lucide-react";
+import { Instagram, Plus, Trash2, Edit, Save, X } from "lucide-react";
 import type { InstagramPost } from "@shared/schema";
 
 // Helper function to proxy Instagram images through our server
@@ -25,7 +25,6 @@ export default function InstagramPostsManager() {
     permalink: "",
     caption: "",
     mediaType: "image" as "image" | "video",
-    order: 0,
     isActive: true
   });
 
@@ -77,7 +76,6 @@ export default function InstagramPostsManager() {
       permalink: "",
       caption: "",
       mediaType: "image" as "image" | "video",
-      order: posts.length,
       isActive: true
     });
   };
@@ -89,7 +87,6 @@ export default function InstagramPostsManager() {
       permalink: post.permalink,
       caption: post.caption,
       mediaType: (post.mediaType as "image" | "video") || "image",
-      order: post.order,
       isActive: post.isActive
     });
   };
@@ -144,26 +141,6 @@ export default function InstagramPostsManager() {
     if (confirm("Are you sure you want to delete this Instagram post?")) {
       deleteMutation.mutate(id);
     }
-  };
-
-  const handleReorder = (id: number, direction: 'up' | 'down') => {
-    const sortedPosts = [...posts].sort((a, b) => a.order - b.order);
-    const currentIndex = sortedPosts.findIndex(p => p.id === id);
-    
-    if (currentIndex === -1) return;
-    
-    // Check boundaries
-    if (direction === 'up' && currentIndex === 0) return;
-    if (direction === 'down' && currentIndex === sortedPosts.length - 1) return;
-    
-    const currentPost = sortedPosts[currentIndex];
-    const adjacentIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-    const adjacentPost = sortedPosts[adjacentIndex];
-    
-    // Swap order values
-    const tempOrder = currentPost.order;
-    updateMutation.mutate({ id: currentPost.id, data: { order: adjacentPost.order } });
-    updateMutation.mutate({ id: adjacentPost.id, data: { order: tempOrder } });
   };
 
   if (isLoading) {
@@ -302,11 +279,11 @@ export default function InstagramPostsManager() {
         </Card>
       )}
 
-      {/* Posts Grid */}
+      {/* Posts Grid - Sorted by newest first */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {posts
-          .sort((a, b) => a.order - b.order)
-          .map((post, index, sortedArray) => (
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .map((post) => (
             <Card key={post.id} className={!post.isActive ? "opacity-50" : ""}>
               <CardContent className="p-4">
                 <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
@@ -336,24 +313,6 @@ export default function InstagramPostsManager() {
                     data-testid={`button-edit-${post.id}`}
                   >
                     <Edit className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleReorder(post.id, 'up')}
-                    disabled={index === 0 || updateMutation.isPending}
-                    data-testid={`button-move-up-${post.id}`}
-                  >
-                    <MoveUp className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleReorder(post.id, 'down')}
-                    disabled={index === sortedArray.length - 1 || updateMutation.isPending}
-                    data-testid={`button-move-down-${post.id}`}
-                  >
-                    <MoveDown className="h-3 w-3" />
                   </Button>
                   <Button
                     size="sm"

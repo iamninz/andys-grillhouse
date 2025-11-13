@@ -145,7 +145,6 @@ export const instagramPosts = pgTable("instagram_posts", {
   permalink: text("permalink").notNull(),
   caption: text("caption").notNull(),
   mediaType: text("media_type").notNull().default("image"), // "image" or "video"
-  order: integer("order").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
