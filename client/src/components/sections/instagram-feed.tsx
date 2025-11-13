@@ -67,7 +67,13 @@ export default function InstagramFeed() {
     }
   ];
 
-  const instagramPosts = posts.length > 0 ? posts : fallbackPosts;
+  // Filter for active posts and sort by order
+  const activePosts = posts
+    .filter(post => post.isActive)
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 6); // Limit to 6 posts for the grid
+  
+  const instagramPosts = activePosts.length > 0 ? activePosts : fallbackPosts;
 
   return (
     <div className="bg-white p-8 rounded-lg shadow-sm h-full">

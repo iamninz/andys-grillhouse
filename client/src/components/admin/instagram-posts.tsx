@@ -105,11 +105,23 @@ export default function InstagramPostsManager() {
   };
 
   const handleReorder = (id: number, direction: 'up' | 'down') => {
-    const post = posts.find(p => p.id === id);
-    if (!post) return;
-
-    const newOrder = direction === 'up' ? post.order - 1 : post.order + 1;
-    updateMutation.mutate({ id, data: { order: newOrder } });
+    const sortedPosts = [...posts].sort((a, b) => a.order - b.order);
+    const currentIndex = sortedPosts.findIndex(p => p.id === id);
+    
+    if (currentIndex === -1) return;
+    
+    // Check boundaries
+    if (direction === 'up' && currentIndex === 0) return;
+    if (direction === 'down' && currentIndex === sortedPosts.length - 1) return;
+    
+    const currentPost = sortedPosts[currentIndex];
+    const adjacentIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    const adjacentPost = sortedPosts[adjacentIndex];
+    
+    // Swap order values
+    const tempOrder = currentPost.order;
+    updateMutation.mutate({ id: currentPost.id, data: { order: adjacentPost.order } });
+    updateMutation.mutate({ id: adjacentPost.id, data: { order: tempOrder } });
   };
 
   if (isLoading) {
@@ -209,7 +221,7 @@ export default function InstagramPostsManager() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {posts
           .sort((a, b) => a.order - b.order)
-          .map((post) => (
+          .map((post, index, sortedArray) => (
             <Card key={post.id} className={!post.isActive ? "opacity-50" : ""}>
               <CardContent className="p-4">
                 <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
@@ -234,7 +246,7 @@ export default function InstagramPostsManager() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleReorder(post.id, 'up')}
-                    disabled={post.order === 0}
+                    disabled={index === 0 || updateMutation.isPending}
                     data-testid={`button-move-up-${post.id}`}
                   >
                     <MoveUp className="h-3 w-3" />
@@ -243,6 +255,7 @@ export default function InstagramPostsManager() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleReorder(post.id, 'down')}
+                    disabled={index === sortedArray.length - 1 || updateMutation.isPending}
                     data-testid={`button-move-down-${post.id}`}
                   >
                     <MoveDown className="h-3 w-3" />
