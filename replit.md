@@ -75,7 +75,7 @@ The application supports **dual database backends**:
 - **menuCategories**: Menu section organization
 - **menuItems**: Individual menu items with pricing and descriptions
 - **blockedDates**: Date blocking for closures or private events
-- **instagramPosts**: Instagram feed management with image URLs, permalinks, captions, ordering, and active/inactive status
+- **instagramPosts**: Instagram feed management with media URLs (images and videos), permalinks, captions, mediaType field, ordering, and active/inactive status
 - **sessions**: Server-side session storage for authentication
 
 **Rationale**: Dual database support allows deployment on Replit (PostgreSQL) or traditional cPanel hosting (MySQL) without code changes.
@@ -86,31 +86,46 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 
 **Key Features**:
 - Admin panel interface for adding, editing, and deleting Instagram posts
-- Automatic image extraction from Instagram post URLs (no manual image URL copying required)
-- Posts include image URL, post permalink, and caption
+- **Automatic media extraction** from Instagram post URLs supporting both **images and videos**
+- Automatic detection of media type (image vs video) using Open Graph meta tags
+- Posts include media URL, post permalink, caption, and media type
 - Order management with drag-and-drop style reordering (move up/down buttons)
 - Active/inactive toggle to show/hide posts without deleting them
 - Public homepage displays only active posts, sorted by order, limited to 6 posts
 - Fallback to placeholder images when no active posts exist
+- Videos display with autoplay-on-hover, muted, and loop attributes for engaging previews
 
 **Admin Workflow**:
 1. Admin navigates to "Instagram Feed" tab in admin dashboard
 2. Click "Add New Post" to add an Instagram post
 3. Paste Instagram post URL from browser address bar (e.g., https://www.instagram.com/p/ABC123/)
-4. Click "Get Image" button to automatically extract the image URL
-5. System fetches and displays image preview
-6. Enter caption and save
-7. Reorder posts using move up/down buttons
-8. Posts appear immediately on public homepage
+4. Click "Get Image" button to automatically extract the media URL (works for both images and videos)
+5. System automatically detects media type and fetches the appropriate media URL
+6. System displays media preview (image or video player with controls)
+7. Enter caption and save
+8. Reorder posts using move up/down buttons
+9. Posts appear immediately on public homepage with appropriate rendering (img tag for images, video tag for videos)
 
 **Technical Implementation**:
-- Database-backed storage in `instagram_posts` table
+- Database-backed storage in `instagram_posts` table with `mediaType` field ("image" or "video")
 - RESTful API endpoints for CRUD operations
-- Automatic image extraction endpoint (`/api/instagram-posts/extract-image`) using Open Graph meta tags and direct media URL formats
+- Automatic media extraction endpoint (`/api/instagram-posts/extract-image`):
+  - Analyzes Open Graph meta tags (og:type, og:image, og:video)
+  - Detects videos by checking for og:type="video.other"
+  - Extracts og:video or og:video:secure_url for videos
+  - Extracts og:image for images with fallback to twitter:image
+  - Returns both media URL and media type
+- Server-side CORS proxy (`/api/instagram-image-proxy`) to bypass Instagram CDN restrictions:
+  - Validates HTTPS-only URLs from whitelisted Instagram CDN domains (cdninstagram.com, fbcdn.net)
+  - Handles both image/* and video/* content types
+  - Includes Accept-Ranges header for video buffering support
+  - SSRF mitigation via domain whitelisting and suspicious request logging
 - Admin routes protected with authentication middleware
 - Public endpoint (`/api/instagram-posts`) filters for active posts and sorts by order
 - Frontend uses TanStack Query for real-time updates and optimistic UI
-- Fallback manual image URL input available if automatic extraction fails
+- Conditional rendering: `<video>` tags for videos with controls/muted/loop, `<img>` tags for images
+- Video autoplay on hover for engaging user experience
+- Fallback manual media URL input available if automatic extraction fails
 
 ### Authentication and Authorization
 
