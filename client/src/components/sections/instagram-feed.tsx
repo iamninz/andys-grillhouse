@@ -2,7 +2,7 @@ import { Instagram } from "lucide-react";
 
 export default function InstagramFeed() {
   // Instagram handle - update this to your actual handle
-  const instagramHandle = "andysgrillhouse";
+  const instagramHandle = "agh_seddon";
   const instagramUrl = `https://www.instagram.com/${instagramHandle}`;
   
   // Placeholder posts - these will be replaced with actual Instagram API data when set up
