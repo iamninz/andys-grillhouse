@@ -86,6 +86,7 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 
 **Key Features**:
 - Admin panel interface for adding, editing, and deleting Instagram posts
+- Automatic image extraction from Instagram post URLs (no manual image URL copying required)
 - Posts include image URL, post permalink, and caption
 - Order management with drag-and-drop style reordering (move up/down buttons)
 - Active/inactive toggle to show/hide posts without deleting them
@@ -95,18 +96,21 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 **Admin Workflow**:
 1. Admin navigates to "Instagram Feed" tab in admin dashboard
 2. Click "Add New Post" to add an Instagram post
-3. Copy image URL from Instagram (right-click image → Copy Image Address)
-4. Copy post URL from Instagram browser address bar
-5. Enter caption and save
-6. Reorder posts using move up/down buttons
-7. Posts appear immediately on public homepage
+3. Paste Instagram post URL from browser address bar (e.g., https://www.instagram.com/p/ABC123/)
+4. Click "Get Image" button to automatically extract the image URL
+5. System fetches and displays image preview
+6. Enter caption and save
+7. Reorder posts using move up/down buttons
+8. Posts appear immediately on public homepage
 
 **Technical Implementation**:
 - Database-backed storage in `instagram_posts` table
 - RESTful API endpoints for CRUD operations
+- Automatic image extraction endpoint (`/api/instagram-posts/extract-image`) using Open Graph meta tags and direct media URL formats
 - Admin routes protected with authentication middleware
 - Public endpoint (`/api/instagram-posts`) filters for active posts and sorts by order
 - Frontend uses TanStack Query for real-time updates and optimistic UI
+- Fallback manual image URL input available if automatic extraction fails
 
 ### Authentication and Authorization
 
