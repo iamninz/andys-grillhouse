@@ -75,9 +75,38 @@ The application supports **dual database backends**:
 - **menuCategories**: Menu section organization
 - **menuItems**: Individual menu items with pricing and descriptions
 - **blockedDates**: Date blocking for closures or private events
+- **instagramPosts**: Instagram feed management with image URLs, permalinks, captions, ordering, and active/inactive status
 - **sessions**: Server-side session storage for authentication
 
 **Rationale**: Dual database support allows deployment on Replit (PostgreSQL) or traditional cPanel hosting (MySQL) without code changes.
+
+### Instagram Feed Management
+
+The application includes an admin-managed Instagram feed displayed on the homepage:
+
+**Key Features**:
+- Admin panel interface for adding, editing, and deleting Instagram posts
+- Posts include image URL, post permalink, and caption
+- Order management with drag-and-drop style reordering (move up/down buttons)
+- Active/inactive toggle to show/hide posts without deleting them
+- Public homepage displays only active posts, sorted by order, limited to 6 posts
+- Fallback to placeholder images when no active posts exist
+
+**Admin Workflow**:
+1. Admin navigates to "Instagram Feed" tab in admin dashboard
+2. Click "Add New Post" to add an Instagram post
+3. Copy image URL from Instagram (right-click image → Copy Image Address)
+4. Copy post URL from Instagram browser address bar
+5. Enter caption and save
+6. Reorder posts using move up/down buttons
+7. Posts appear immediately on public homepage
+
+**Technical Implementation**:
+- Database-backed storage in `instagram_posts` table
+- RESTful API endpoints for CRUD operations
+- Admin routes protected with authentication middleware
+- Public endpoint (`/api/instagram-posts`) filters for active posts and sorts by order
+- Frontend uses TanStack Query for real-time updates and optimistic UI
 
 ### Authentication and Authorization
 
