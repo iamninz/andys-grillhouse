@@ -20,7 +20,7 @@ export async function seedAdminUser() {
     if (adminUser.length === 0) {
       console.log("Creating admin user...");
       // Create admin user
-      const hashedPassword = await hashPassword("admin123");
+      const hashedPassword = await hashPassword("AGH2025@@");
       
       await db.insert(users).values({
         username: "admin",
