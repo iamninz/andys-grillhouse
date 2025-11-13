@@ -75,7 +75,7 @@ The application supports **dual database backends**:
 - **menuCategories**: Menu section organization
 - **menuItems**: Individual menu items with pricing and descriptions
 - **blockedDates**: Date blocking for closures or private events
-- **instagramPosts**: Instagram feed management with media URLs (images and videos), permalinks, captions, mediaType field, ordering, and active/inactive status
+- **instagramPosts**: Instagram feed management with media URLs (images and videos), permalinks, captions, mediaType field, creation timestamps, and active/inactive status
 - **sessions**: Server-side session storage for authentication
 
 **Rationale**: Dual database support allows deployment on Replit (PostgreSQL) or traditional cPanel hosting (MySQL) without code changes.
@@ -89,9 +89,9 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 - **Automatic media extraction** from Instagram post URLs supporting both **images and videos**
 - Automatic detection of media type (image vs video) using Open Graph meta tags
 - Posts include media URL, post permalink, caption, and media type
-- Order management with drag-and-drop style reordering (move up/down buttons)
+- **Automatic chronological ordering** - newest posts display first (no manual reordering needed)
 - Active/inactive toggle to show/hide posts without deleting them
-- Public homepage displays only active posts, sorted by order, limited to 6 posts
+- Public homepage displays only active posts, sorted by creation date (newest first), limited to 6 posts
 - Fallback to placeholder images when no active posts exist
 - Videos display with autoplay-on-hover, muted, and loop attributes for engaging previews
 
@@ -103,12 +103,13 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 5. System automatically detects media type and fetches the appropriate media URL
 6. System displays media preview (image or video player with controls)
 7. Enter caption and save
-8. Reorder posts using move up/down buttons
-9. Posts appear immediately on public homepage with appropriate rendering (img tag for images, video tag for videos)
+8. New posts automatically appear first in the feed (sorted by creation date)
+9. Posts display immediately on public homepage with appropriate rendering (img tag for images, video tag for videos)
 
 **Technical Implementation**:
 - Database-backed storage in `instagram_posts` table with `mediaType` field ("image" or "video")
 - RESTful API endpoints for CRUD operations
+- **Automatic chronological sorting** by `createdAt` timestamp (newest first)
 - Automatic media extraction endpoint (`/api/instagram-posts/extract-image`):
   - Analyzes Open Graph meta tags (og:type, og:image, og:video)
   - Detects videos by checking for og:type="video.other"
@@ -121,7 +122,7 @@ The application includes an admin-managed Instagram feed displayed on the homepa
   - Includes Accept-Ranges header for video buffering support
   - SSRF mitigation via domain whitelisting and suspicious request logging
 - Admin routes protected with authentication middleware
-- Public endpoint (`/api/instagram-posts`) filters for active posts and sorts by order
+- Public endpoint (`/api/instagram-posts`) filters for active posts and sorts by creation date (newest first)
 - Frontend uses TanStack Query for real-time updates and optimistic UI
 - Conditional rendering: `<video>` tags for videos with controls/muted/loop, `<img>` tags for images
 - Video autoplay on hover for engaging user experience
