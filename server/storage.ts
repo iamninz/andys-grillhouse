@@ -55,6 +55,7 @@ export interface IStorage {
   
   // Instagram posts operations
   getInstagramPosts(): Promise<InstagramPost[]>;
+  getAllInstagramPosts(): Promise<InstagramPost[]>;
   getInstagramPost(id: number): Promise<InstagramPost | undefined>;
   createInstagramPost(post: InsertInstagramPost): Promise<InstagramPost>;
   updateInstagramPost(id: number, post: Partial<InsertInstagramPost>): Promise<InstagramPost | undefined>;
@@ -268,6 +269,11 @@ export class DatabaseStorage implements IStorage {
   async getInstagramPosts(): Promise<InstagramPost[]> {
     return db.select().from(instagramPosts)
       .where(eq(instagramPosts.isActive, true))
+      .orderBy(desc(instagramPosts.createdAt));
+  }
+
+  async getAllInstagramPosts(): Promise<InstagramPost[]> {
+    return db.select().from(instagramPosts)
       .orderBy(desc(instagramPosts.createdAt));
   }
 

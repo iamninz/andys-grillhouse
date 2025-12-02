@@ -629,6 +629,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Refresh all Instagram post images (re-extract from permalinks)
+  apiRouter.post("/instagram-posts/refresh-all", isAdmin, async (req: Request, res: Response) => {
+    try {
+      const allPosts = await storage.getAllInstagramPosts();
+      const results: { id: number; success: boolean; error?: string }[] = [];
+
+      for (const post of allPosts) {
+        try {
+          // Extract new image URL from the permalink
+          let mediaUrl: string | null = null;
+          let mediaType: 'image' | 'video' = 'image';
+
+          // Fetch the page and parse Open Graph tags
+          const pageResponse = await fetch(post.permalink, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
+
+          if (pageResponse.ok) {
+            const html = await pageResponse.text();
+            
+            // Check og:type to determine if it's a video
+            const ogTypeMatch = html.match(/<meta property="og:type" content="([^"]+)"/);
+            const isVideo = ogTypeMatch && ogTypeMatch[1] === 'video.other';
+            
+            if (isVideo) {
+              const ogVideoMatch = html.match(/<meta property="og:video" content="([^"]+)"/);
+              if (ogVideoMatch && ogVideoMatch[1]) {
+                mediaUrl = ogVideoMatch[1];
+                mediaType = 'video';
+              }
+              if (!mediaUrl) {
+                const ogVideoSecureMatch = html.match(/<meta property="og:video:secure_url" content="([^"]+)"/);
+                if (ogVideoSecureMatch && ogVideoSecureMatch[1]) {
+                  mediaUrl = ogVideoSecureMatch[1];
+                  mediaType = 'video';
+                }
+              }
+            }
+            
+            if (!mediaUrl) {
+              const ogImageMatch = html.match(/<meta property="og:image" content="([^"]+)"/);
+              if (ogImageMatch && ogImageMatch[1]) {
+                mediaUrl = ogImageMatch[1];
+                mediaType = 'image';
+              }
+              if (!mediaUrl) {
+                const twitterImageMatch = html.match(/<meta name="twitter:image" content="([^"]+)"/);
+                if (twitterImageMatch && twitterImageMatch[1]) {
+                  mediaUrl = twitterImageMatch[1];
+                  mediaType = 'image';
+                }
+              }
+            }
+          }
+
+          if (mediaUrl) {
+            await storage.updateInstagramPost(post.id, { imageUrl: mediaUrl, mediaType });
+            results.push({ id: post.id, success: true });
+          } else {
+            results.push({ id: post.id, success: false, error: "Could not extract media URL" });
+          }
+        } catch (err) {
+          results.push({ id: post.id, success: false, error: String(err) });
+        }
+      }
+
+      const successCount = results.filter(r => r.success).length;
+      const failCount = results.filter(r => !r.success).length;
+
+      res.json({ 
+        message: `Refreshed ${successCount} of ${allPosts.length} posts`,
+        successCount,
+        failCount,
+        results
+      });
+    } catch (error) {
+      console.error("Error refreshing Instagram posts:", error);
+      res.status(500).json({ message: "Failed to refresh Instagram posts" });
+    }
+  });
+
   apiRouter.get("/instagram-posts", async (req: Request, res: Response) => {
     try {
       const posts = await storage.getInstagramPosts();
