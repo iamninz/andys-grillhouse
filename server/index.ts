@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedAdminUser } from "./seed";
+import { startInstagramRefreshScheduler } from "./instagram-refresh";
 import path from "path";
 
 const app = express();
@@ -98,5 +99,8 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Start the Instagram image refresh scheduler
+    startInstagramRefreshScheduler();
   });
 })();

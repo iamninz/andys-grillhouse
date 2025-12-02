@@ -20,6 +20,16 @@ function isAdmin(req: Request, res: Response, next: NextFunction) {
   res.status(403).json({ message: "Access denied. Admin privileges required." });
 }
 
+// Helper to decode HTML entities in URLs
+function decodeHtmlEntities(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication
   setupAuth(app);
@@ -524,7 +534,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Extract media URL (image or video) from Instagram post URL
+  // Extract media URL (image or video) from Instagram post URL using GraphQL API
   apiRouter.post("/instagram-posts/extract-image", isAdmin, async (req: Request, res: Response) => {
     try {
       const { postUrl } = req.body;
@@ -538,82 +548,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid Instagram URL" });
       }
 
+      // Extract shortcode from URL
+      const regex = /instagram.com\/(?:[A-Za-z0-9_.]+\/)?(p|reels|reel|stories)\/([A-Za-z0-9-_]+)/;
+      const match = postUrl.match(regex);
+      const shortcode = match && match[2] ? match[2] : null;
+      
+      if (!shortcode) {
+        return res.status(400).json({ message: "Could not extract post ID from Instagram URL" });
+      }
+
       let mediaUrl: string | null = null;
       let mediaType: 'image' | 'video' = 'image';
 
-      // Fetch the page and parse Open Graph tags
+      // Use Instagram GraphQL API for reliable extraction
       try {
-        const pageResponse = await fetch(postUrl, {
+        const graphqlUrl = new URL('https://www.instagram.com/api/graphql');
+        graphqlUrl.searchParams.set('variables', JSON.stringify({ shortcode }));
+        graphqlUrl.searchParams.set('doc_id', '10015901848480474');
+        graphqlUrl.searchParams.set('lsd', 'AVqbxe3J_YA');
+
+        const response = await fetch(graphqlUrl.toString(), {
+          method: 'POST',
           headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-IG-App-ID': '936619743392459',
+            'X-FB-LSD': 'AVqbxe3J_YA',
+            'X-ASBD-ID': '129477',
+            'Sec-Fetch-Site': 'same-origin'
           }
         });
 
-        if (pageResponse.ok) {
-          const html = await pageResponse.text();
+        if (response.ok) {
+          const json = await response.json();
+          const items = json?.data?.xdt_shortcode_media;
           
-          // Check og:type to determine if it's a video
-          const ogTypeMatch = html.match(/<meta property="og:type" content="([^"]+)"/);
-          const isVideo = ogTypeMatch && ogTypeMatch[1] === 'video.other';
-          
-          if (isVideo) {
-            // Look for og:video meta tag
-            const ogVideoMatch = html.match(/<meta property="og:video" content="([^"]+)"/);
-            if (ogVideoMatch && ogVideoMatch[1]) {
-              mediaUrl = ogVideoMatch[1];
+          if (items) {
+            const isVideo = items.is_video || items.product_type === 'clips';
+            
+            if (isVideo && items.video_url) {
+              mediaUrl = items.video_url;
               mediaType = 'video';
-            }
-            
-            // Also try og:video:secure_url
-            if (!mediaUrl) {
-              const ogVideoSecureMatch = html.match(/<meta property="og:video:secure_url" content="([^"]+)"/);
-              if (ogVideoSecureMatch && ogVideoSecureMatch[1]) {
-                mediaUrl = ogVideoSecureMatch[1];
-                mediaType = 'video';
-              }
-            }
-          }
-          
-          // If not a video or video extraction failed, try image
-          if (!mediaUrl) {
-            const ogImageMatch = html.match(/<meta property="og:image" content="([^"]+)"/);
-            if (ogImageMatch && ogImageMatch[1]) {
-              mediaUrl = ogImageMatch[1];
+            } else if (items.display_url) {
+              mediaUrl = items.display_url;
               mediaType = 'image';
-            }
-            
-            // Fallback: Look for twitter:image
-            if (!mediaUrl) {
-              const twitterImageMatch = html.match(/<meta name="twitter:image" content="([^"]+)"/);
-              if (twitterImageMatch && twitterImageMatch[1]) {
-                mediaUrl = twitterImageMatch[1];
-                mediaType = 'image';
-              }
+            } else if (items.thumbnail_src) {
+              mediaUrl = items.thumbnail_src;
+              mediaType = 'image';
             }
           }
         }
       } catch (err) {
-        console.log('HTML parsing approach failed:', err);
-      }
-
-      // Try direct media URL format as fallback for images
-      if (!mediaUrl) {
-        try {
-          const directUrl = postUrl.replace(/\/$/, '') + '/media/?size=l';
-          const directResponse = await fetch(directUrl, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-            },
-            redirect: 'follow'
-          });
-
-          if (directResponse.ok && directResponse.headers.get('content-type')?.startsWith('image/')) {
-            mediaUrl = directResponse.url;
-            mediaType = 'image';
-          }
-        } catch (err) {
-          console.log('Direct media URL approach failed:', err);
-        }
+        console.log('GraphQL approach failed:', err);
       }
 
       if (mediaUrl) {
@@ -629,82 +615,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Refresh all Instagram post images (re-extract from permalinks)
+  // Refresh all Instagram post images (re-extract from permalinks using GraphQL)
   apiRouter.post("/instagram-posts/refresh-all", isAdmin, async (req: Request, res: Response) => {
     try {
-      const allPosts = await storage.getAllInstagramPosts();
-      const results: { id: number; success: boolean; error?: string }[] = [];
-
-      for (const post of allPosts) {
-        try {
-          // Extract new image URL from the permalink
-          let mediaUrl: string | null = null;
-          let mediaType: 'image' | 'video' = 'image';
-
-          // Fetch the page and parse Open Graph tags
-          const pageResponse = await fetch(post.permalink, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-            }
-          });
-
-          if (pageResponse.ok) {
-            const html = await pageResponse.text();
-            
-            // Check og:type to determine if it's a video
-            const ogTypeMatch = html.match(/<meta property="og:type" content="([^"]+)"/);
-            const isVideo = ogTypeMatch && ogTypeMatch[1] === 'video.other';
-            
-            if (isVideo) {
-              const ogVideoMatch = html.match(/<meta property="og:video" content="([^"]+)"/);
-              if (ogVideoMatch && ogVideoMatch[1]) {
-                mediaUrl = ogVideoMatch[1];
-                mediaType = 'video';
-              }
-              if (!mediaUrl) {
-                const ogVideoSecureMatch = html.match(/<meta property="og:video:secure_url" content="([^"]+)"/);
-                if (ogVideoSecureMatch && ogVideoSecureMatch[1]) {
-                  mediaUrl = ogVideoSecureMatch[1];
-                  mediaType = 'video';
-                }
-              }
-            }
-            
-            if (!mediaUrl) {
-              const ogImageMatch = html.match(/<meta property="og:image" content="([^"]+)"/);
-              if (ogImageMatch && ogImageMatch[1]) {
-                mediaUrl = ogImageMatch[1];
-                mediaType = 'image';
-              }
-              if (!mediaUrl) {
-                const twitterImageMatch = html.match(/<meta name="twitter:image" content="([^"]+)"/);
-                if (twitterImageMatch && twitterImageMatch[1]) {
-                  mediaUrl = twitterImageMatch[1];
-                  mediaType = 'image';
-                }
-              }
-            }
-          }
-
-          if (mediaUrl) {
-            await storage.updateInstagramPost(post.id, { imageUrl: mediaUrl, mediaType });
-            results.push({ id: post.id, success: true });
-          } else {
-            results.push({ id: post.id, success: false, error: "Could not extract media URL" });
-          }
-        } catch (err) {
-          results.push({ id: post.id, success: false, error: String(err) });
-        }
-      }
-
-      const successCount = results.filter(r => r.success).length;
-      const failCount = results.filter(r => !r.success).length;
-
+      const { refreshAllInstagramImages } = await import("./instagram-refresh");
+      const result = await refreshAllInstagramImages();
+      
       res.json({ 
-        message: `Refreshed ${successCount} of ${allPosts.length} posts`,
-        successCount,
-        failCount,
-        results
+        message: `Refreshed ${result.success} posts successfully, ${result.failed} failed`,
+        successCount: result.success,
+        failCount: result.failed
       });
     } catch (error) {
       console.error("Error refreshing Instagram posts:", error);

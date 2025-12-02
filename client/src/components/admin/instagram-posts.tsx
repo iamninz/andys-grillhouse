@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Instagram, Plus, Trash2, Edit, Save, X } from "lucide-react";
+import { Instagram, Plus, Trash2, Edit, Save, X, RefreshCw } from "lucide-react";
 import type { InstagramPost } from "@shared/schema";
 
 // Helper function to proxy Instagram images through our server
@@ -67,6 +67,21 @@ export default function InstagramPostsManager() {
     },
     onError: () => {
       toast({ title: "Failed to delete Instagram post", variant: "destructive" });
+    }
+  });
+
+  const refreshAllMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/instagram-posts/refresh-all"),
+    onSuccess: async (response) => {
+      const data = await response.json();
+      queryClient.invalidateQueries({ queryKey: ["/api/instagram-posts"] });
+      toast({ 
+        title: "Images refreshed", 
+        description: `Updated ${data.successCount} of ${data.successCount + data.failCount} posts` 
+      });
+    },
+    onError: () => {
+      toast({ title: "Failed to refresh images", variant: "destructive" });
     }
   });
 
@@ -159,18 +174,30 @@ export default function InstagramPostsManager() {
             Manage the Instagram posts displayed on your website's homepage
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setIsAdding(true);
-            resetForm();
-          }}
-          className="flex items-center gap-2"
-          disabled={isAdding || editingId !== null}
-          data-testid="button-add-instagram-post"
-        >
-          <Plus className="h-4 w-4" />
-          Add New Post
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => refreshAllMutation.mutate()}
+            disabled={refreshAllMutation.isPending || isAdding || editingId !== null}
+            className="flex items-center gap-2"
+            data-testid="button-refresh-all"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshAllMutation.isPending ? 'animate-spin' : ''}`} />
+            {refreshAllMutation.isPending ? "Refreshing..." : "Refresh All Images"}
+          </Button>
+          <Button
+            onClick={() => {
+              setIsAdding(true);
+              resetForm();
+            }}
+            className="flex items-center gap-2"
+            disabled={isAdding || editingId !== null}
+            data-testid="button-add-instagram-post"
+          >
+            <Plus className="h-4 w-4" />
+            Add New Post
+          </Button>
+        </div>
       </div>
 
       {/* Add/Edit Form */}

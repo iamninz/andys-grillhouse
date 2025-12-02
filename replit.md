@@ -110,12 +110,17 @@ The application includes an admin-managed Instagram feed displayed on the homepa
 - Database-backed storage in `instagram_posts` table with `mediaType` field ("image" or "video")
 - RESTful API endpoints for CRUD operations
 - **Automatic chronological sorting** by `createdAt` timestamp (newest first)
-- Automatic media extraction endpoint (`/api/instagram-posts/extract-image`):
-  - Analyzes Open Graph meta tags (og:type, og:image, og:video)
-  - Detects videos by checking for og:type="video.other"
-  - Extracts og:video or og:video:secure_url for videos
-  - Extracts og:image for images with fallback to twitter:image
-  - Returns both media URL and media type
+- **Instagram GraphQL API Integration** for reliable media extraction:
+  - Uses Instagram's internal GraphQL endpoint (`/api/graphql`)
+  - Extracts `display_url` for images and `video_url` for videos
+  - Works without cookies or authentication
+  - Bypasses Instagram's bot detection that blocks HTML scraping
+  - Automatically detects media type (image vs video) from response
+- **Automatic Background Refresh Scheduler** (`server/instagram-refresh.ts`):
+  - Runs automatically every 24 hours to refresh expired CDN URLs
+  - Uses same GraphQL API for reliable extraction
+  - Logs success/failure counts for monitoring
+  - Manual refresh available via admin "Refresh All Images" button
 - Server-side CORS proxy (`/api/instagram-image-proxy`) to bypass Instagram CDN restrictions:
   - Validates HTTPS-only URLs from whitelisted Instagram CDN domains (cdninstagram.com, fbcdn.net)
   - Handles both image/* and video/* content types
