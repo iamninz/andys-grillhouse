@@ -5,6 +5,8 @@ import Contact from "@/components/sections/contact";
 import WeeklySpecials from "@/components/sections/weekly-specials";
 import InstagramFeed from "@/components/sections/instagram-feed";
 import meatLoverImg from "@/assets/meat lover.jpg";
+import porkRibsImg from "@/assets/pork-ribs.jpg";
+
 export default function Home() {
   return (
     <>
@@ -64,26 +66,20 @@ export default function Home() {
                   chicken ribs, smoky bbq pulled beef sliders, coleslaw,
                   grilled corn & chipotle mayo
                 </p>
-                <div className="flex items-center text-sm text-foreground">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-success mr-2" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
-                  </svg>
-                  <span>Gluten-Free</span>
-                </div>
               </div>
             </div>
             
             {/* Menu Item 3 */}
             <div className="bg-white rounded-lg overflow-hidden shadow-lg">
               <img 
-                src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                src={porkRibsImg}
                 alt="BBQ Ribs" 
                 className="w-full h-56 object-cover"
               />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-heading text-xl font-bold text-[#7d0910]">Signature Pork Ribs</h3>
-                  <span className="font-bold text-[#7d0910]">$37.90</span>
+                  <span className="font-bold text-[#7d0910]">$42.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
                   Slow cooked ribs in sticky glaze served with chips, appleslaw & corn
