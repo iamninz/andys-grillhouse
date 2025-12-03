@@ -90,7 +90,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/assets/AGH Menu.pdf", label: "Menu", isExternal: true },
+    { href: "/assets/AGH Menu.pdf?v=2", label: "Menu", isExternal: true },
     { href: "/reservation", label: "Reservations" },
     { href: "/#about", label: "About" },
     { href: "/#contact", label: "Contact" },

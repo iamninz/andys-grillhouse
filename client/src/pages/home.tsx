@@ -4,8 +4,7 @@ import About from "@/components/sections/about";
 import Contact from "@/components/sections/contact";
 import WeeklySpecials from "@/components/sections/weekly-specials";
 import InstagramFeed from "@/components/sections/instagram-feed";
-import grilledSalmonImg from "@/assets/grilled-salmon.jpg";
-
+import meatLoverImg from "@/assets/meat lover.jpg";
 export default function Home() {
   return (
     <>
@@ -34,7 +33,7 @@ export default function Home() {
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-heading text-xl font-bold text-[#7d0910]">Rib Eye</h3>
-                  <span className="font-bold text-[#7d0910]">$51.90</span>
+                  <span className="font-bold text-[#7d0910]">$58.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
                   300gm Riverina Angus Grassfed MB3+
@@ -51,17 +50,19 @@ export default function Home() {
             {/* Menu Item 2 */}
             <div className="bg-white rounded-lg overflow-hidden shadow-lg">
               <img 
-                src={grilledSalmonImg}
+                src={meatLoverImg}
                 alt="Cedar Plank Salmon" 
                 className="w-full h-56 object-cover"
               />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Grilled Salmon</h3>
-                  <span className="font-bold text-[#7d0910]">$34.90</span>
+                  <h3 className="font-heading text-xl font-bold text-[#7d0910]">Meat Lover</h3>
+                  <span className="font-bold text-[#7d0910]">$53.90</span>
                 </div>
                 <p className="text-sm text-foreground mb-4">
-                  Crispy skin salmon with fennel ,orange, pomegranate salad side of sweet potatopuree & house tartare
+                  Grill house slow cooked lamb & pork ribs, fried
+                  chicken ribs, smoky bbq pulled beef sliders, coleslaw,
+                  grilled corn & chipotle mayo
                 </p>
                 <div className="flex items-center text-sm text-foreground">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-success mr-2" viewBox="0 0 20 20" fill="currentColor">

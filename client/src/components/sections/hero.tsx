@@ -81,7 +81,7 @@ export default function Hero() {
         <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
           <a 
             target="_blank" 
-            href="/assets/AGH Menu.pdf"  
+            href="/assets/AGH Menu.pdf?v=2"  
             className="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg"
           >
             View Menu
