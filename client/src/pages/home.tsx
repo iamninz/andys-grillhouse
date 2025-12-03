@@ -96,7 +96,7 @@ export default function Home() {
           
           <div className="text-center mt-12">
             <a 
-              href="/assets/AGH Menu V1.pdf" 
+              href="/assets/AGH Menu.pdf?v=2" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="inline-block bg-secondary hover:bg-primary text-white font-bold py-3 px-8 rounded-lg transition duration-300 shadow-lg"
