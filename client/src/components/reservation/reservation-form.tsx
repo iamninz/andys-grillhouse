@@ -308,7 +308,7 @@ export default function ReservationForm({
                       field.onChange(value);
                       setSelectedTime(value);
                     }}
-                    defaultValue={field.value}
+                    value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
