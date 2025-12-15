@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { TIME_SLOTS } from "@/lib/constants";
+import { TIME_SLOTS, CHRISTMAS_TIME_SLOTS } from "@/lib/constants";
 import { TableWithStatus, reservationFormSchema, ReservationFormValues } from "@/lib/types";
 
 import {
@@ -316,20 +316,26 @@ export default function ReservationForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {TIME_SLOTS.map((time) => {
-                        // Convert 24h format to 12h
-                        const [hours, minutes] = time.split(":");
-                        const hour = parseInt(hours);
-                        const ampm = hour >= 12 ? "PM" : "AM";
-                        const hour12 = hour % 12 || 12;
-                        const display = `${hour12}:${minutes} ${ampm}`;
+                      {(() => {
+                        // Check if selected date is December 25
+                        const isChristmas = selectedDate && selectedDate.endsWith("-12-25");
+                        const timeSlots = isChristmas ? CHRISTMAS_TIME_SLOTS : TIME_SLOTS;
                         
-                        return (
-                          <SelectItem key={time} value={time}>
-                            {display}
-                          </SelectItem>
-                        );
-                      })}
+                        return timeSlots.map((time) => {
+                          // Convert 24h format to 12h
+                          const [hours, minutes] = time.split(":");
+                          const hour = parseInt(hours);
+                          const ampm = hour >= 12 ? "PM" : "AM";
+                          const hour12 = hour % 12 || 12;
+                          const display = `${hour12}:${minutes} ${ampm}`;
+                          
+                          return (
+                            <SelectItem key={time} value={time}>
+                              {display}
+                            </SelectItem>
+                          );
+                        });
+                      })()}
                     </SelectContent>
                   </Select>
                   <FormMessage />
