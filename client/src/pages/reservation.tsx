@@ -1,15 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format, parse } from "date-fns";
 import ReservationForm from "@/components/reservation/reservation-form";
 import ReservationConfirmation from "@/components/reservation/reservation-confirmation";
 import { useToast } from "@/hooks/use-toast";
+
+const getDefaultTime = (date: string) => {
+  return date.endsWith("-12-25") ? "11:00" : "17:00";
+};
 
 export default function Reservation() {
   const today = new Date().toISOString().split('T')[0];
   const { toast } = useToast();
   
   const [selectedDate, setSelectedDate] = useState(today);
-  const [selectedTime, setSelectedTime] = useState("17:00");
+  const [selectedTime, setSelectedTime] = useState(getDefaultTime(today));
+  
+  // Update time when date changes to/from December 25
+  useEffect(() => {
+    const isChristmas = selectedDate.endsWith("-12-25");
+    const currentTimeIsChristmasSlot = selectedTime.startsWith("11") || selectedTime.startsWith("12") || selectedTime.startsWith("13") || selectedTime.startsWith("14") || selectedTime.startsWith("15") || selectedTime.startsWith("16");
+    
+    if (isChristmas && !currentTimeIsChristmasSlot) {
+      setSelectedTime("11:00");
+    } else if (!isChristmas && currentTimeIsChristmasSlot) {
+      setSelectedTime("17:00");
+    }
+  }, [selectedDate]);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [confirmedReservation, setConfirmedReservation] = useState<any>(null);
   const [guestCount, setGuestCount] = useState(2);
@@ -36,7 +52,7 @@ export default function Reservation() {
     
     // Reset form to defaults
     setSelectedDate(today);
-    setSelectedTime("17:00");
+    setSelectedTime(getDefaultTime(today));
     setGuestCount(2);
   };
 
