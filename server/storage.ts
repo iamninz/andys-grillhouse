@@ -1,7 +1,7 @@
 import { db, sessionStore } from "./unified-db";
 import { users, tables, reservations, menuCategories, menuItems, blockedDates, instagramPosts } from "@shared/schema";
 import { eq, and, desc, asc } from "drizzle-orm";
-import { 
+import {
   type User, type InsertUser,
   type Table, type InsertTable,
   type Reservation, type InsertReservation,
@@ -20,14 +20,14 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  
+
   // Table operations
   getTables(): Promise<Table[]>;
   getTable(id: number): Promise<Table | undefined>;
   createTable(table: InsertTable): Promise<Table>;
   updateTable(id: number, table: Partial<InsertTable>): Promise<Table | undefined>;
   deleteTable(id: number): Promise<boolean>;
-  
+
   // Reservation operations
   getReservations(): Promise<Reservation[]>;
   getReservationsByDate(date: string): Promise<Reservation[]>;
@@ -35,24 +35,24 @@ export interface IStorage {
   createReservation(reservation: InsertReservation): Promise<Reservation>;
   updateReservation(id: number, reservation: Partial<InsertReservation>): Promise<Reservation | undefined>;
   deleteReservation(id: number): Promise<boolean>;
-  
+
   // Menu category operations
   getMenuCategories(): Promise<MenuCategory[]>;
   getMenuCategory(id: number): Promise<MenuCategory | undefined>;
   createMenuCategory(category: InsertMenuCategory): Promise<MenuCategory>;
-  
+
   // Menu item operations
   getMenuItems(): Promise<MenuItem[]>;
   getMenuItemsByCategory(categoryId: number): Promise<MenuItem[]>;
   getMenuItem(id: number): Promise<MenuItem | undefined>;
   createMenuItem(item: InsertMenuItem): Promise<MenuItem>;
-  
+
   // Blocked dates operations
   getBlockedDates(): Promise<BlockedDate[]>;
   isDateBlocked(date: string): Promise<boolean>;
   blockDate(blockedDate: InsertBlockedDate): Promise<BlockedDate>;
   unblockDate(date: string): Promise<boolean>;
-  
+
   // Instagram posts operations
   getInstagramPosts(): Promise<InstagramPost[]>;
   getAllInstagramPosts(): Promise<InstagramPost[]>;
@@ -84,8 +84,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const result = await db.insert(users).values(insertUser).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(users).values(insertUser);
+      const insertId = (result as any)[0].insertId;
+      const user = await this.getUser(insertId);
+      if (!user) throw new Error('Failed to create user');
+      return user;
+    } else {
+      const result = await db.insert(users).values(insertUser).returning();
+      return result[0];
+    }
   }
 
   // Table operations
@@ -99,8 +107,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createTable(insertTable: InsertTable): Promise<Table> {
-    const result = await db.insert(tables).values(insertTable).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(tables).values(insertTable);
+      const insertId = (result as any)[0].insertId;
+      const table = await this.getTable(insertId);
+      if (!table) throw new Error('Failed to create table');
+      return table;
+    } else {
+      const result = await db.insert(tables).values(insertTable).returning();
+      return result[0];
+    }
   }
 
   async updateTable(id: number, tableUpdate: Partial<InsertTable>): Promise<Table | undefined> {
@@ -133,7 +149,7 @@ export class DatabaseStorage implements IStorage {
       if (!table) {
         return false;
       }
-      
+
       // MySQL and PostgreSQL handle this differently
       if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
         const result = await db.delete(tables).where(eq(tables.id, id));
@@ -169,17 +185,30 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createReservation(insertReservation: InsertReservation): Promise<Reservation> {
-    const result = await db.insert(reservations).values(insertReservation).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(reservations).values(insertReservation);
+      const insertId = (result as any)[0].insertId;
+      const reservation = await this.getReservation(insertId);
+      if (!reservation) throw new Error('Failed to create reservation');
+      return reservation;
+    } else {
+      const result = await db.insert(reservations).values(insertReservation).returning();
+      return result[0];
+    }
   }
 
   async updateReservation(id: number, reservationUpdate: Partial<InsertReservation>): Promise<Reservation | undefined> {
-    const result = await db
-      .update(reservations)
-      .set(reservationUpdate)
-      .where(eq(reservations.id, id))
-      .returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      await db.update(reservations).set(reservationUpdate).where(eq(reservations.id, id));
+      return this.getReservation(id);
+    } else {
+      const result = await db
+        .update(reservations)
+        .set(reservationUpdate)
+        .where(eq(reservations.id, id))
+        .returning();
+      return result[0];
+    }
   }
 
   async deleteReservation(id: number): Promise<boolean> {
@@ -189,7 +218,7 @@ export class DatabaseStorage implements IStorage {
       if (!reservation) {
         return false;
       }
-      
+
       // MySQL and PostgreSQL handle this differently
       if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
         const result = await db.delete(reservations).where(eq(reservations.id, id));
@@ -217,8 +246,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMenuCategory(insertCategory: InsertMenuCategory): Promise<MenuCategory> {
-    const result = await db.insert(menuCategories).values(insertCategory).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(menuCategories).values(insertCategory);
+      const insertId = (result as any)[0].insertId;
+      const category = await this.getMenuCategory(insertId);
+      if (!category) throw new Error('Failed to create menu category');
+      return category;
+    } else {
+      const result = await db.insert(menuCategories).values(insertCategory).returning();
+      return result[0];
+    }
   }
 
   // Menu item operations
@@ -236,8 +273,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMenuItem(insertItem: InsertMenuItem): Promise<MenuItem> {
-    const result = await db.insert(menuItems).values(insertItem).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(menuItems).values(insertItem);
+      const insertId = (result as any)[0].insertId;
+      const item = await this.getMenuItem(insertId);
+      if (!item) throw new Error('Failed to create menu item');
+      return item;
+    } else {
+      const result = await db.insert(menuItems).values(insertItem).returning();
+      return result[0];
+    }
   }
 
   // Blocked dates operations
@@ -251,14 +296,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async blockDate(insertBlockedDate: InsertBlockedDate): Promise<BlockedDate> {
-    const result = await db.insert(blockedDates).values(insertBlockedDate).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(blockedDates).values(insertBlockedDate);
+      const insertId = (result as any)[0].insertId;
+      const blockedDate = await db.select().from(blockedDates).where(eq(blockedDates.id, insertId));
+      if (!blockedDate[0]) throw new Error('Failed to block date');
+      return blockedDate[0];
+    } else {
+      const result = await db.insert(blockedDates).values(insertBlockedDate).returning();
+      return result[0];
+    }
   }
 
   async unblockDate(date: string): Promise<boolean> {
     try {
-      const result = await db.delete(blockedDates).where(eq(blockedDates.date, date)).returning();
-      return result.length > 0;
+      if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+        const result = await db.delete(blockedDates).where(eq(blockedDates.date, date));
+        return (result as any).affectedRows > 0;
+      } else {
+        const result = await db.delete(blockedDates).where(eq(blockedDates.date, date)).returning();
+        return result.length > 0;
+      }
     } catch (error) {
       console.error('Error unblocking date:', error);
       return false;
@@ -283,8 +341,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createInstagramPost(insertPost: InsertInstagramPost): Promise<InstagramPost> {
-    const result = await db.insert(instagramPosts).values(insertPost).returning();
-    return result[0];
+    if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
+      const result = await db.insert(instagramPosts).values(insertPost);
+      const insertId = (result as any)[0].insertId;
+      const post = await this.getInstagramPost(insertId);
+      if (!post) throw new Error('Failed to create Instagram post');
+      return post;
+    } else {
+      const result = await db.insert(instagramPosts).values(insertPost).returning();
+      return result[0];
+    }
   }
 
   async updateInstagramPost(id: number, postUpdate: Partial<InsertInstagramPost>): Promise<InstagramPost | undefined> {
@@ -312,7 +378,7 @@ export class DatabaseStorage implements IStorage {
       if (!post) {
         return false;
       }
-      
+
       if (process.env.DATABASE_TYPE?.toLowerCase() === 'mysql') {
         const result = await db.delete(instagramPosts).where(eq(instagramPosts.id, id));
         return result[0] && result[0].affectedRows > 0;

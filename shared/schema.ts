@@ -1,13 +1,13 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb, primaryKey } from "drizzle-orm/pg-core";
+import { mysqlTable, varchar, int, boolean, timestamp, json } from "drizzle-orm/mysql-core";
 import { createInsertSchema } from "drizzle-zod";
 import { relations } from "drizzle-orm";
 import { z } from "zod";
 
 // User schema
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const users = mysqlTable("users", {
+  id: int("id").primaryKey().autoincrement(),
+  username: varchar("username", { length: 255 }).notNull().unique(),
+  password: varchar("password", { length: 255 }).notNull(),
   isAdmin: boolean("is_admin").notNull().default(false),
 });
 
@@ -21,16 +21,16 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
 // Table schema (restaurant tables)
-export const tables = pgTable("tables", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  capacity: integer("capacity").notNull(),
-  x: integer("x").notNull(),
-  y: integer("y").notNull(),
-  width: integer("width").notNull(),
-  height: integer("height").notNull(),
-  shape: text("shape").default("circle").notNull(), // circle, rectangle
-  zone: text("zone").default("Main").notNull(), // Bar, Front Dining Area, Outside, etc.
+export const tables = mysqlTable("tables", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 255 }).notNull(),
+  capacity: int("capacity").notNull(),
+  x: int("x").notNull(),
+  y: int("y").notNull(),
+  width: int("width").notNull(),
+  height: int("height").notNull(),
+  shape: varchar("shape", { length: 50 }).default("circle").notNull(), // circle, rectangle
+  zone: varchar("zone", { length: 100 }).default("Main").notNull(), // Bar, Front Dining Area, Outside, etc.
   isActive: boolean("is_active").notNull().default(true),
 });
 
@@ -42,17 +42,17 @@ export type InsertTable = z.infer<typeof insertTableSchema>;
 export type Table = typeof tables.$inferSelect;
 
 // Reservation schema
-export const reservations = pgTable("reservations", {
-  id: serial("id").primaryKey(),
-  tableId: integer("table_id").notNull(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  date: text("date").notNull(), // YYYY-MM-DD format
-  time: text("time").notNull(), // HH:MM format
-  guests: integer("guests").notNull(),
-  specialRequests: text("special_requests"),
-  status: text("status").notNull().default("pending"), // pending, confirmed, seated, completed, cancelled
+export const reservations = mysqlTable("reservations", {
+  id: int("id").primaryKey().autoincrement(),
+  tableId: int("table_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
+  phone: varchar("phone", { length: 50 }).notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD format
+  time: varchar("time", { length: 5 }).notNull(), // HH:MM format
+  guests: int("guests").notNull(),
+  specialRequests: varchar("special_requests", { length: 1000 }),
+  status: varchar("status", { length: 50 }).notNull().default("pending"), // pending, confirmed, seated, completed, cancelled
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -66,11 +66,11 @@ export type InsertReservation = z.infer<typeof insertReservationSchema>;
 export type Reservation = typeof reservations.$inferSelect;
 
 // Menu categories
-export const menuCategories = pgTable("menu_categories", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  slug: text("slug").notNull().unique(),
-  order: integer("order").notNull().default(0),
+export const menuCategories = mysqlTable("menu_categories", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  order: int("order").notNull().default(0),
 });
 
 export const insertMenuCategorySchema = createInsertSchema(menuCategories).omit({
@@ -81,14 +81,14 @@ export type InsertMenuCategory = z.infer<typeof insertMenuCategorySchema>;
 export type MenuCategory = typeof menuCategories.$inferSelect;
 
 // Menu items
-export const menuItems = pgTable("menu_items", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  price: integer("price").notNull(), // cents
-  categoryId: integer("category_id").notNull(),
-  image: text("image"),
-  tags: text("tags").array(),
+export const menuItems = mysqlTable("menu_items", {
+  id: int("id").primaryKey().autoincrement(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: varchar("description", { length: 1000 }).notNull(),
+  price: int("price").notNull(), // cents
+  categoryId: int("category_id").notNull(),
+  image: varchar("image", { length: 500 }),
+  tags: json("tags").$type<string[]>(),
   isSpecial: boolean("is_special").notNull().default(false),
 });
 
@@ -123,10 +123,10 @@ export const menuItemsRelations = relations(menuItems, ({ one }) => ({
 }));
 
 // Blocked dates schema - for admin to disable bookings on specific days
-export const blockedDates = pgTable("blocked_dates", {
-  id: serial("id").primaryKey(),
-  date: text("date").notNull().unique(), // YYYY-MM-DD format
-  reason: text("reason"), // Optional reason for blocking (holiday, maintenance, etc.)
+export const blockedDates = mysqlTable("blocked_dates", {
+  id: int("id").primaryKey().autoincrement(),
+  date: varchar("date", { length: 10 }).notNull().unique(), // YYYY-MM-DD format
+  reason: varchar("reason", { length: 500 }), // Optional reason for blocking (holiday, maintenance, etc.)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -139,12 +139,12 @@ export type InsertBlockedDate = z.infer<typeof insertBlockedDateSchema>;
 export type BlockedDate = typeof blockedDates.$inferSelect;
 
 // Instagram posts schema - for managing Instagram feed display
-export const instagramPosts = pgTable("instagram_posts", {
-  id: serial("id").primaryKey(),
-  imageUrl: text("image_url").notNull(), // Can be image or video URL
-  permalink: text("permalink").notNull(),
-  caption: text("caption").notNull(),
-  mediaType: text("media_type").notNull().default("image"), // "image" or "video"
+export const instagramPosts = mysqlTable("instagram_posts", {
+  id: int("id").primaryKey().autoincrement(),
+  imageUrl: varchar("image_url", { length: 1000 }).notNull(), // Can be image or video URL
+  permalink: varchar("permalink", { length: 1000 }).notNull(),
+  caption: varchar("caption", { length: 2000 }).notNull(),
+  mediaType: varchar("media_type", { length: 20 }).notNull().default("image"), // "image" or "video"
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

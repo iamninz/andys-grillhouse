@@ -49,7 +49,7 @@ export default function Footer() {
               <li><Link href="/#about" className="text-foreground hover:text-primary transition duration-300">About Us</Link></li>
               <li><Link href="/reservation" className="text-foreground hover:text-primary transition duration-300">Reservations</Link></li>
               <li><Link href="/#contact" className="text-foreground hover:text-primary transition duration-300">Contact</Link></li>
-              <li><Link href="/admin" className="text-foreground hover:text-primary transition duration-300">Admin</Link></li>
+              {/* <li><Link href="/admin" className="text-foreground hover:text-primary transition duration-300">Admin</Link></li> */}
             </ul>
           </div>
           
